@@ -6,8 +6,47 @@ import kotlinx.coroutines.flow.Flow
 @Entity(
   primaryKeys = ["batch", "name"],
   indices = [Index(value = ["batch"])],
-) data class Recall(val batch: String, val name: String, val reason: String,
-  val source: String = "SAMPLE DATA (fictional)", val updated: String = "2026-12-28")
+)
+data class Recall(
+  val batch: String,
+  val name: String,
+  val reason: String,
+  val source: String = "SAMPLE DATA (fictional)",
+  val updated: String = "2026-12-28",
+  val recallId: String = "",
+  val genericName: String = "",
+  val manufacturer: String = "",
+  val strength: String = "",
+  val dosageForm: String = "",
+  val recallStatus: String = "ACTIVE",
+  val sourceUrl: String = "",
+)
+
+@Entity(
+  indices = [Index(value = ["medicineId", "recallBatch", "recallName"], unique = true)],
+)
+data class RecallAlertEntity(
+  @PrimaryKey(autoGenerate = true) val id: Long = 0,
+  val medicineId: Long,
+  val medicineName: String,
+  val recallBatch: String,
+  val recallName: String,
+  val outcome: String,
+  val matchingReasons: String,
+  val source: String,
+  val sourceUrl: String = "",
+  val reviewed: Boolean = false,
+  val createdAt: Long = System.currentTimeMillis(),
+)
+
+@Entity
+data class RecallSyncEntity(
+  @PrimaryKey val id: Int = 1,
+  val datasetVersion: Int = 1,
+  val recordCount: Int = 0,
+  val lastSyncedAt: Long = System.currentTimeMillis(),
+  val sourceSummary: String = "",
+)
 @Entity(indices = [Index(value = ["time"])]) data class Check(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String, val batch: String,
   val expiry: String, val outcome: Outcome, val time: Long = System.currentTimeMillis())
 @Entity(
@@ -100,13 +139,19 @@ data class ReminderEventEntity(
   @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertReminderEvent(e: ReminderEventEntity): Long
   @Query("UPDATE ReminderEventEntity SET status = :status, actionTimeMillis = :actionTimeMillis WHERE reminderId = :reminderId AND scheduledTimeMillis = :scheduledTimeMillis")
   suspend fun updateReminderEventStatus(reminderId: Long, scheduledTimeMillis: Long, status: String, actionTimeMillis: Long = System.currentTimeMillis())
+  @Query("SELECT * FROM RecallAlertEntity ORDER BY reviewed ASC, createdAt DESC") fun recallAlerts(): Flow<List<RecallAlertEntity>>
+  @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertRecallAlert(alert: RecallAlertEntity): Long
+  @Query("UPDATE RecallAlertEntity SET reviewed = 1 WHERE id = :id") suspend fun markRecallAlertReviewed(id: Long)
+  @Query("SELECT * FROM RecallSyncEntity WHERE id = 1") fun recallSync(): Flow<RecallSyncEntity?>
+  @Query("SELECT * FROM RecallSyncEntity WHERE id = 1") suspend fun getRecallSyncOnce(): RecallSyncEntity?
+  @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertRecallSync(sync: RecallSyncEntity)
 }
-@Database(entities = [Recall::class, Check::class, Medicine::class, ReminderEntity::class, ReminderEventEntity::class], version = 5, exportSchema = false)
+@Database(entities = [Recall::class, Check::class, Medicine::class, ReminderEntity::class, ReminderEventEntity::class, RecallAlertEntity::class, RecallSyncEntity::class], version = 6, exportSchema = false)
 abstract class Db : RoomDatabase() {
   abstract fun dao(): RxDao
   companion object {
     @Volatile private var i: Db? = null
-    fun get(c: Context) = i ?: synchronized(this) { i ?: Room.databaseBuilder(c.applicationContext, Db::class.java, "rx.db").addMigrations(upgrade, addIndices, addMedicineTable, addReminderTables).build().also { i = it } }
+    fun get(c: Context) = i ?: synchronized(this) { i ?: Room.databaseBuilder(c.applicationContext, Db::class.java, "rx.db").addMigrations(upgrade, addIndices, addMedicineTable, addReminderTables, addRecallMonitoring).build().also { i = it } }
   }
 }
 // Rebuilds the recall table (samples are re-seeded); history is kept.
@@ -185,6 +230,46 @@ private val addReminderTables = object : androidx.room.migration.Migration(4, 5)
     )
     db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_ReminderEventEntity_reminderId_scheduledTimeMillis` ON `ReminderEventEntity` (`reminderId`, `scheduledTimeMillis`)")
     db.execSQL("CREATE INDEX IF NOT EXISTS `index_ReminderEventEntity_medicineId` ON `ReminderEventEntity` (`medicineId`)")
+  }
+}
+private val addRecallMonitoring = object : androidx.room.migration.Migration(5, 6) {
+  override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+    db.execSQL("ALTER TABLE `Recall` ADD COLUMN `recallId` TEXT NOT NULL DEFAULT ''")
+    db.execSQL("ALTER TABLE `Recall` ADD COLUMN `genericName` TEXT NOT NULL DEFAULT ''")
+    db.execSQL("ALTER TABLE `Recall` ADD COLUMN `manufacturer` TEXT NOT NULL DEFAULT ''")
+    db.execSQL("ALTER TABLE `Recall` ADD COLUMN `strength` TEXT NOT NULL DEFAULT ''")
+    db.execSQL("ALTER TABLE `Recall` ADD COLUMN `dosageForm` TEXT NOT NULL DEFAULT ''")
+    db.execSQL("ALTER TABLE `Recall` ADD COLUMN `recallStatus` TEXT NOT NULL DEFAULT 'ACTIVE'")
+    db.execSQL("ALTER TABLE `Recall` ADD COLUMN `sourceUrl` TEXT NOT NULL DEFAULT ''")
+    db.execSQL(
+      """
+      CREATE TABLE IF NOT EXISTS `RecallAlertEntity` (
+        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+        `medicineId` INTEGER NOT NULL,
+        `medicineName` TEXT NOT NULL,
+        `recallBatch` TEXT NOT NULL,
+        `recallName` TEXT NOT NULL,
+        `outcome` TEXT NOT NULL,
+        `matchingReasons` TEXT NOT NULL,
+        `source` TEXT NOT NULL,
+        `sourceUrl` TEXT NOT NULL,
+        `reviewed` INTEGER NOT NULL,
+        `createdAt` INTEGER NOT NULL
+      )
+      """.trimIndent(),
+    )
+    db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_RecallAlertEntity_medicineId_recallBatch_recallName` ON `RecallAlertEntity` (`medicineId`, `recallBatch`, `recallName`)")
+    db.execSQL(
+      """
+      CREATE TABLE IF NOT EXISTS `RecallSyncEntity` (
+        `id` INTEGER NOT NULL PRIMARY KEY,
+        `datasetVersion` INTEGER NOT NULL,
+        `recordCount` INTEGER NOT NULL,
+        `lastSyncedAt` INTEGER NOT NULL,
+        `sourceSummary` TEXT NOT NULL
+      )
+      """.trimIndent(),
+    )
   }
 }
 val samples = listOf(

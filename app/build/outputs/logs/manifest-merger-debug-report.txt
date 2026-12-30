@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:1:1-10:12
-INJECTED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:1:1-10:12
-INJECTED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:1:1-10:12
-INJECTED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:1:1-10:12
+ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:1:1-18:12
+INJECTED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:1:1-18:12
+INJECTED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:1:1-18:12
+INJECTED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:1:1-18:12
 MERGED from [androidx.camera:camera-video:1.4.1] C:\Users\Sujal\.gradle\caches\8.9\transforms\5342c890abbd2f1446cb320d272778f9\transformed\camera-video-1.4.1\AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.camera:camera-core:1.4.1] C:\Users\Sujal\.gradle\caches\8.9\transforms\8413376cdc25f5721390a3df13c73881\transformed\camera-core-1.4.1\AndroidManifest.xml:17:1-36:12
 MERGED from [androidx.camera:camera-lifecycle:1.4.1] C:\Users\Sujal\.gradle\caches\8.9\transforms\32033a84ffab8571b5e77f098d4f03ce\transformed\camera-lifecycle-1.4.1\AndroidManifest.xml:2:1-7:12
@@ -103,23 +103,31 @@ uses-permission#android.permission.CAMERA
 ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:2:3-62
 	android:name
 		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:2:20-60
+uses-permission#android.permission.POST_NOTIFICATIONS
+ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:3:3-74
+	android:name
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:3:20-72
+uses-permission#android.permission.RECEIVE_BOOT_COMPLETED
+ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:4:3-78
+	android:name
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:4:20-76
 uses-feature#android.hardware.camera
-ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:3:3-82
+ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:5:3-82
 	android:required
-		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:3:56-80
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:5:56-80
 	android:name
-		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:3:17-55
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:5:17-55
 queries
-ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:4:3-97
+ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:6:3-97
 intent#action:name:android.intent.action.TTS_SERVICE
-ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:4:12-87
+ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:6:12-87
 action#android.intent.action.TTS_SERVICE
-ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:4:20-78
+ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:6:20-78
 	android:name
-		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:4:28-76
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:6:28-76
 application
-ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:5:3-9:17
-INJECTED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:5:3-9:17
+ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:7:3-17:17
+INJECTED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:7:3-17:17
 MERGED from [androidx.camera:camera-core:1.4.1] C:\Users\Sujal\.gradle\caches\8.9\transforms\8413376cdc25f5721390a3df13c73881\transformed\camera-core-1.4.1\AndroidManifest.xml:23:5-34:19
 MERGED from [androidx.camera:camera-core:1.4.1] C:\Users\Sujal\.gradle\caches\8.9\transforms\8413376cdc25f5721390a3df13c73881\transformed\camera-core-1.4.1\AndroidManifest.xml:23:5-34:19
 MERGED from [androidx.camera:camera-camera2:1.4.1] C:\Users\Sujal\.gradle\caches\8.9\transforms\15a4b2ddaed4e7b7a239621b6437f1ac\transformed\camera-camera2-1.4.1\AndroidManifest.xml:23:5-34:19
@@ -161,33 +169,49 @@ MERGED from [com.google.android.odml:image:1.0.0-beta1] C:\Users\Sujal\.gradle\c
 	android:appComponentFactory
 		ADDED from [androidx.core:core:1.13.1] C:\Users\Sujal\.gradle\caches\8.9\transforms\af19c7e1dff59c494b00b46e212ebbae\transformed\core-1.13.1\AndroidManifest.xml:28:18-86
 	android:supportsRtl
-		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:5:110-136
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:7:110-136
 	android:label
-		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:5:81-109
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:7:81-109
 	android:icon
-		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:5:44-80
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:7:44-80
 	android:allowBackup
-		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:5:16-43
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:7:16-43
 	android:theme
-		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:5:137-173
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:7:137-173
 activity#com.rxguard.setu.MainActivity
-ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:6:5-8:32
+ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:8:5-10:32
 	android:windowSoftInputMode
-		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:6:68-110
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:8:68-110
 	android:exported
-		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:6:44-67
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:8:44-67
 	android:name
-		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:6:15-43
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:8:15-43
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:6:111-8:21
+ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:8:111-10:21
 action#android.intent.action.MAIN
-ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:7:7-58
+ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:9:7-58
 	android:name
-		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:7:15-56
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:9:15-56
 category#android.intent.category.LAUNCHER
-ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:7:58-117
+ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:9:58-117
 	android:name
-		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:7:68-115
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:9:68-115
+receiver#com.rxguard.setu.ReminderReceiver
+ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:11:5-16:16
+	android:exported
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:11:48-72
+	android:name
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:11:15-47
+intent-filter#action:name:android.intent.action.BOOT_COMPLETED+action:name:android.intent.action.TIMEZONE_CHANGED
+ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:12:7-15:23
+action#android.intent.action.BOOT_COMPLETED
+ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:13:9-70
+	android:name
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:13:17-68
+action#android.intent.action.TIMEZONE_CHANGED
+ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:14:9-72
+	android:name
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:14:17-70
 uses-sdk
 INJECTED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml

@@ -207,6 +207,15 @@ fun VerdictBlock(verdict: Verdict, expiry: String, latest: String, recordCount: 
         Text(t(shortKey(verdict.outcome)), style = MaterialTheme.typography.titleMedium, color = style.accent)
         Text(t(verdict.outcome.name), style = MaterialTheme.typography.bodyLarge)
       }
+      if (verdict.evaluations.isNotEmpty()) {
+        val eval = verdict.evaluations.first()
+        if (eval.matchedAttributes.isNotEmpty()) {
+          Text("${t("matched_attrs")}: ${eval.matchedAttributes.joinToString(", ")}", style = MaterialTheme.typography.bodySmall, color = style.accent)
+        }
+        if (eval.missingAttributes.isNotEmpty()) {
+          Text("${t("missing_attrs")}: ${eval.missingAttributes.joinToString(", ")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+      }
     }
   }
   if (verdict.records.isEmpty()) {
@@ -219,7 +228,10 @@ fun VerdictBlock(verdict: Verdict, expiry: String, latest: String, recordCount: 
     verdict.records.forEach { record ->
       SurfaceCard {
         Text(record.name, style = MaterialTheme.typography.titleMedium)
-        Text(record.batch, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text("${t("batch")}: ${record.batch}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        if (record.manufacturer.isNotBlank()) {
+          Text("${t("manufacturer")}: ${record.manufacturer}", style = MaterialTheme.typography.bodySmall)
+        }
         Text(record.reason, style = MaterialTheme.typography.bodyMedium)
         Text(
           "${record.source} · ${record.updated}",
@@ -231,13 +243,14 @@ fun VerdictBlock(verdict: Verdict, expiry: String, latest: String, recordCount: 
   }
 }
 
-data class OutcomeStyle(val container: Color, val accent: Color, val icon: ImageVector)
-
 fun outcomeStyle(outcome: Outcome) = when (outcome) {
   Outcome.MATCH -> OutcomeStyle(RxMatchBg, RxMatchFg, Icons.Filled.Warning)
   Outcome.NEAR_MATCH -> OutcomeStyle(RxNearBg, RxNearFg, Icons.Filled.Warning)
   Outcome.NOT_LISTED -> OutcomeStyle(RxNeutralBg, RxMuted, Icons.Filled.Info)
+  Outcome.INSUFFICIENT_DATA -> OutcomeStyle(RxNearBg, RxNearFg, Icons.Filled.Info)
 }
+
+data class OutcomeStyle(val container: Color, val accent: Color, val icon: ImageVector)
 
 @Composable
 fun ActionButton(

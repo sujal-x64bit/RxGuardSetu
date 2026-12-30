@@ -252,6 +252,17 @@ val words = mapOf(
   "rem_history" to listOf("Reminder history", "रिमाइंडर इतिहास", "स्मरणपत्र इतिहास"),
   "err_rem_time" to listOf("Add at least one valid time (HH:MM).", "कम से कम एक मान्य समय (HH:MM) जोड़ें।", "किमान एक वैध वेळ (HH:MM) जोडा."),
   "err_rem_date" to listOf("Enter a valid start date (YYYY-MM-DD).", "मान्य प्रारंभ तिथि (YYYY-MM-DD) लिखें।", "वैध सुरुवातीची तारीख (YYYY-MM-DD) लिहा."),
+  "INSUFFICIENT_DATA" to listOf(
+    "INSUFFICIENT DATA: enter a batch number to verify against recall records.",
+    "अपर्याप्त डेटा: रिकॉल जाँच के लिए बैच नंबर दर्ज करें।",
+    "अपुरी माहिती: रिकॉल तपासणीसाठी बॅच क्रमांक टाका.",
+  ),
+  "short_INSUFFICIENT" to listOf("Insufficient data", "अपर्याप्त डेटा", "अपुरी माहिती"),
+  "matched_attrs" to listOf("Matched attributes", "मिलान विवरण", "जुळलेले तपशील"),
+  "missing_attrs" to listOf("Missing information", "अनुपलब्ध जानकारी", "गहाळ माहिती"),
+  "recall_alerts" to listOf("Cabinet recall alerts", "कैबिनेट रिकॉल अलर्ट", "कॅबिनेट रिकॉल अलर्ट"),
+  "mark_reviewed" to listOf("Mark reviewed", "समीक्षित चिह्नित करें", "तपासलेले म्हणून चिन्हांकित करा"),
+  "reviewed" to listOf("Reviewed", "समीक्षित", "तपासलेले"),
 )
 
 fun tr(lang: Int, key: String) = words.getValue(key)[lang.coerceIn(0, 2)]

@@ -13,7 +13,11 @@ import kotlinx.coroutines.withContext
 private val Application.prefs by preferencesDataStore("prefs")
 private val LANG = intPreferencesKey("lang")
 private val WARN_DAYS = intPreferencesKey("warn_days")
-data class Verdict(val outcome: Outcome, val records: List<Recall>)
+data class Verdict(
+  val outcome: Outcome,
+  val records: List<Recall>,
+  val evaluations: List<MatchEvaluation> = emptyList(),
+)
 
 sealed interface Notice {
   data object None : Notice
@@ -31,6 +35,8 @@ class Vm(private val app: Application) : AndroidViewModel(app) {
   val medicines = cabinetRepo.medicines.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
   val reminders = reminderRepo.reminders.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
   val reminderEvents = reminderRepo.events.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+  val recallAlerts = dao.recallAlerts().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+  val recallSync = dao.recallSync().stateIn(viewModelScope, SharingStarted.Eagerly, null)
   val lang = app.prefs.data.map { (it[LANG] ?: 0).coerceIn(0, 2) }.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
   val warningDays = app.prefs.data.map { (it[WARN_DAYS] ?: 30).coerceIn(7, 180) }.stateIn(viewModelScope, SharingStarted.Eagerly, 30)
   var label by mutableStateOf(Label("", "", ""))
@@ -89,7 +95,63 @@ class Vm(private val app: Application) : AndroidViewModel(app) {
       if (rows == null) {
         Notice.Rejected
       } else {
-        dao.seed(rows.map { Recall(it[0], it[1], it[2], it[3], it[4]) })
+        val importedRecalls = rows.map { r ->
+          Recall(
+            batch = r[0],
+            name = r[1],
+            reason = r[2],
+            source = r[3],
+            updated = r[4],
+            recallId = r.getOrElse(5) { "" },
+            genericName = r.getOrElse(6) { "" },
+            manufacturer = r.getOrElse(7) { "" },
+            strength = r.getOrElse(8) { "" },
+            dosageForm = r.getOrElse(9) { "" },
+            recallStatus = r.getOrElse(10) { "ACTIVE" },
+            sourceUrl = r.getOrElse(11) { "" },
+          )
+        }
+        withContext(Dispatchers.IO) {
+          dao.seed(importedRecalls)
+          val prevSync = dao.getRecallSyncOnce()
+          dao.upsertRecallSync(
+            RecallSyncEntity(
+              datasetVersion = (prevSync?.datasetVersion ?: 0) + 1,
+              recordCount = importedRecalls.size,
+              lastSyncedAt = System.currentTimeMillis(),
+              sourceSummary = importedRecalls.firstOrNull()?.source ?: "CSV",
+            ),
+          )
+          val activeMeds = dao.activeMedicines()
+          for (med in activeMeds) {
+            val medLabel = Label(
+              name = med.name,
+              batch = med.batch,
+              expiry = med.expiry,
+              genericName = med.genericName,
+              manufacturer = med.manufacturer,
+              strength = med.strength,
+              dosageForm = med.dosageForm,
+            )
+            for (rec in importedRecalls) {
+              val eval = evaluateRecall(medLabel, rec)
+              if (eval.outcome == Outcome.MATCH || eval.outcome == Outcome.NEAR_MATCH) {
+                dao.insertRecallAlert(
+                  RecallAlertEntity(
+                    medicineId = med.id,
+                    medicineName = med.name,
+                    recallBatch = rec.batch,
+                    recallName = rec.name,
+                    outcome = eval.outcome.name,
+                    matchingReasons = eval.explanation,
+                    source = rec.source,
+                    sourceUrl = rec.sourceUrl,
+                  ),
+                )
+              }
+            }
+          }
+        }
         verdict = null
         Notice.Imported(rows.size)
       }
@@ -99,19 +161,27 @@ class Vm(private val app: Application) : AndroidViewModel(app) {
       Notice.Unreadable
     }
   }
+  fun markRecallAlertReviewed(id: Long) = viewModelScope.launch(Dispatchers.IO) {
+    dao.markRecallAlertReviewed(id)
+  }
   fun edit(l: Label) { label = l; verdict = null }
   fun verify() {
     val l = label
     val currentRecalls = recalls.value
-    if (norm(l.batch).isEmpty() || currentRecalls.isEmpty()) return
+    if (norm(l.batch).isEmpty()) {
+      verdict = Verdict(Outcome.INSUFFICIENT_DATA, emptyList(), listOf(evaluateRecall(l, Recall("", "", ""))))
+      return
+    }
+    if (currentRecalls.isEmpty()) return
     viewModelScope.launch {
-      val (best, matchedRecords) = withContext(Dispatchers.Default) {
-        val hits = currentRecalls.map { it to compare(l.name, l.batch, it.name, it.batch) }
-          .filter { it.second != Outcome.NOT_LISTED }
-        val outcome = hits.minOfOrNull { it.second } ?: Outcome.NOT_LISTED
-        outcome to hits.filter { it.second == outcome }.map { it.first }
+      val (best, matchedRecords, evals) = withContext(Dispatchers.Default) {
+        val evaluated = currentRecalls.map { it to evaluateRecall(l, it) }
+        val hits = evaluated.filter { it.second.outcome == Outcome.MATCH || it.second.outcome == Outcome.NEAR_MATCH }
+        val outcome = hits.minOfOrNull { it.second.outcome } ?: Outcome.NOT_LISTED
+        val topHits = hits.filter { it.second.outcome == outcome }
+        Triple(outcome, topHits.map { it.first }, topHits.map { it.second })
       }
-      verdict = Verdict(best, matchedRecords)
+      verdict = Verdict(best, matchedRecords, evals)
       dao.add(Check(name = l.name, batch = l.batch, expiry = l.expiry, outcome = best))
     }
   }

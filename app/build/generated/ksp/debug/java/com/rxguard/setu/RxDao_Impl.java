@@ -39,11 +39,23 @@ public final class RxDao_Impl implements RxDao {
 
   private final EntityInsertionAdapter<Medicine> __insertionAdapterOfMedicine;
 
+  private final EntityInsertionAdapter<ReminderEntity> __insertionAdapterOfReminderEntity;
+
+  private final EntityInsertionAdapter<ReminderEventEntity> __insertionAdapterOfReminderEventEntity;
+
   private final SharedSQLiteStatement __preparedStmtOfUpdateMedicineQuantity;
 
   private final SharedSQLiteStatement __preparedStmtOfSetMedicineArchived;
 
   private final SharedSQLiteStatement __preparedStmtOfDeleteMedicine;
+
+  private final SharedSQLiteStatement __preparedStmtOfSetReminderEnabled;
+
+  private final SharedSQLiteStatement __preparedStmtOfSetReminderPaused;
+
+  private final SharedSQLiteStatement __preparedStmtOfDeleteReminder;
+
+  private final SharedSQLiteStatement __preparedStmtOfUpdateReminderEventStatus;
 
   public RxDao_Impl(@NonNull final RoomDatabase __db) {
     this.__db = __db;
@@ -112,6 +124,49 @@ public final class RxDao_Impl implements RxDao {
         statement.bindLong(15, entity.getUpdatedAt());
       }
     };
+    this.__insertionAdapterOfReminderEntity = new EntityInsertionAdapter<ReminderEntity>(__db) {
+      @Override
+      @NonNull
+      protected String createQuery() {
+        return "INSERT OR REPLACE INTO `ReminderEntity` (`id`,`medicineId`,`medicineName`,`timesCsv`,`daysMask`,`startDate`,`endDate`,`enabled`,`paused`,`updatedAt`) VALUES (nullif(?, 0),?,?,?,?,?,?,?,?,?)";
+      }
+
+      @Override
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          @NonNull final ReminderEntity entity) {
+        statement.bindLong(1, entity.getId());
+        statement.bindLong(2, entity.getMedicineId());
+        statement.bindString(3, entity.getMedicineName());
+        statement.bindString(4, entity.getTimesCsv());
+        statement.bindLong(5, entity.getDaysMask());
+        statement.bindString(6, entity.getStartDate());
+        statement.bindString(7, entity.getEndDate());
+        final int _tmp = entity.getEnabled() ? 1 : 0;
+        statement.bindLong(8, _tmp);
+        final int _tmp_1 = entity.getPaused() ? 1 : 0;
+        statement.bindLong(9, _tmp_1);
+        statement.bindLong(10, entity.getUpdatedAt());
+      }
+    };
+    this.__insertionAdapterOfReminderEventEntity = new EntityInsertionAdapter<ReminderEventEntity>(__db) {
+      @Override
+      @NonNull
+      protected String createQuery() {
+        return "INSERT OR IGNORE INTO `ReminderEventEntity` (`id`,`reminderId`,`medicineId`,`medicineName`,`scheduledTimeMillis`,`status`,`actionTimeMillis`) VALUES (nullif(?, 0),?,?,?,?,?,?)";
+      }
+
+      @Override
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          @NonNull final ReminderEventEntity entity) {
+        statement.bindLong(1, entity.getId());
+        statement.bindLong(2, entity.getReminderId());
+        statement.bindLong(3, entity.getMedicineId());
+        statement.bindString(4, entity.getMedicineName());
+        statement.bindLong(5, entity.getScheduledTimeMillis());
+        statement.bindString(6, entity.getStatus());
+        statement.bindLong(7, entity.getActionTimeMillis());
+      }
+    };
     this.__preparedStmtOfUpdateMedicineQuantity = new SharedSQLiteStatement(__db) {
       @Override
       @NonNull
@@ -133,6 +188,38 @@ public final class RxDao_Impl implements RxDao {
       @NonNull
       public String createQuery() {
         final String _query = "DELETE FROM Medicine WHERE id = ?";
+        return _query;
+      }
+    };
+    this.__preparedStmtOfSetReminderEnabled = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "UPDATE ReminderEntity SET enabled = ?, updatedAt = ? WHERE id = ?";
+        return _query;
+      }
+    };
+    this.__preparedStmtOfSetReminderPaused = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "UPDATE ReminderEntity SET paused = ?, updatedAt = ? WHERE id = ?";
+        return _query;
+      }
+    };
+    this.__preparedStmtOfDeleteReminder = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "DELETE FROM ReminderEntity WHERE id = ?";
+        return _query;
+      }
+    };
+    this.__preparedStmtOfUpdateReminderEventStatus = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "UPDATE ReminderEventEntity SET status = ?, actionTimeMillis = ? WHERE reminderId = ? AND scheduledTimeMillis = ?";
         return _query;
       }
     };
@@ -183,6 +270,44 @@ public final class RxDao_Impl implements RxDao {
         __db.beginTransaction();
         try {
           final Long _result = __insertionAdapterOfMedicine.insertAndReturnId(m);
+          __db.setTransactionSuccessful();
+          return _result;
+        } finally {
+          __db.endTransaction();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object upsertReminder(final ReminderEntity r,
+      final Continuation<? super Long> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Long>() {
+      @Override
+      @NonNull
+      public Long call() throws Exception {
+        __db.beginTransaction();
+        try {
+          final Long _result = __insertionAdapterOfReminderEntity.insertAndReturnId(r);
+          __db.setTransactionSuccessful();
+          return _result;
+        } finally {
+          __db.endTransaction();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object insertReminderEvent(final ReminderEventEntity e,
+      final Continuation<? super Long> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Long>() {
+      @Override
+      @NonNull
+      public Long call() throws Exception {
+        __db.beginTransaction();
+        try {
+          final Long _result = __insertionAdapterOfReminderEventEntity.insertAndReturnId(e);
           __db.setTransactionSuccessful();
           return _result;
         } finally {
@@ -273,6 +398,126 @@ public final class RxDao_Impl implements RxDao {
           }
         } finally {
           __preparedStmtOfDeleteMedicine.release(_stmt);
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object setReminderEnabled(final long id, final boolean enabled, final long updatedAt,
+      final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        final SupportSQLiteStatement _stmt = __preparedStmtOfSetReminderEnabled.acquire();
+        int _argIndex = 1;
+        final int _tmp = enabled ? 1 : 0;
+        _stmt.bindLong(_argIndex, _tmp);
+        _argIndex = 2;
+        _stmt.bindLong(_argIndex, updatedAt);
+        _argIndex = 3;
+        _stmt.bindLong(_argIndex, id);
+        try {
+          __db.beginTransaction();
+          try {
+            _stmt.executeUpdateDelete();
+            __db.setTransactionSuccessful();
+            return Unit.INSTANCE;
+          } finally {
+            __db.endTransaction();
+          }
+        } finally {
+          __preparedStmtOfSetReminderEnabled.release(_stmt);
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object setReminderPaused(final long id, final boolean paused, final long updatedAt,
+      final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        final SupportSQLiteStatement _stmt = __preparedStmtOfSetReminderPaused.acquire();
+        int _argIndex = 1;
+        final int _tmp = paused ? 1 : 0;
+        _stmt.bindLong(_argIndex, _tmp);
+        _argIndex = 2;
+        _stmt.bindLong(_argIndex, updatedAt);
+        _argIndex = 3;
+        _stmt.bindLong(_argIndex, id);
+        try {
+          __db.beginTransaction();
+          try {
+            _stmt.executeUpdateDelete();
+            __db.setTransactionSuccessful();
+            return Unit.INSTANCE;
+          } finally {
+            __db.endTransaction();
+          }
+        } finally {
+          __preparedStmtOfSetReminderPaused.release(_stmt);
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object deleteReminder(final long id, final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        final SupportSQLiteStatement _stmt = __preparedStmtOfDeleteReminder.acquire();
+        int _argIndex = 1;
+        _stmt.bindLong(_argIndex, id);
+        try {
+          __db.beginTransaction();
+          try {
+            _stmt.executeUpdateDelete();
+            __db.setTransactionSuccessful();
+            return Unit.INSTANCE;
+          } finally {
+            __db.endTransaction();
+          }
+        } finally {
+          __preparedStmtOfDeleteReminder.release(_stmt);
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object updateReminderEventStatus(final long reminderId, final long scheduledTimeMillis,
+      final String status, final long actionTimeMillis,
+      final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        final SupportSQLiteStatement _stmt = __preparedStmtOfUpdateReminderEventStatus.acquire();
+        int _argIndex = 1;
+        _stmt.bindString(_argIndex, status);
+        _argIndex = 2;
+        _stmt.bindLong(_argIndex, actionTimeMillis);
+        _argIndex = 3;
+        _stmt.bindLong(_argIndex, reminderId);
+        _argIndex = 4;
+        _stmt.bindLong(_argIndex, scheduledTimeMillis);
+        try {
+          __db.beginTransaction();
+          try {
+            _stmt.executeUpdateDelete();
+            __db.setTransactionSuccessful();
+            return Unit.INSTANCE;
+          } finally {
+            __db.endTransaction();
+          }
+        } finally {
+          __preparedStmtOfUpdateReminderEventStatus.release(_stmt);
         }
       }
     }, $completion);
@@ -524,6 +769,179 @@ public final class RxDao_Impl implements RxDao {
         }
       }
     }, $completion);
+  }
+
+  @Override
+  public Flow<List<ReminderEntity>> reminders() {
+    final String _sql = "SELECT * FROM ReminderEntity ORDER BY updatedAt DESC";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
+    return CoroutinesRoom.createFlow(__db, false, new String[] {"ReminderEntity"}, new Callable<List<ReminderEntity>>() {
+      @Override
+      @NonNull
+      public List<ReminderEntity> call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, "id");
+          final int _cursorIndexOfMedicineId = CursorUtil.getColumnIndexOrThrow(_cursor, "medicineId");
+          final int _cursorIndexOfMedicineName = CursorUtil.getColumnIndexOrThrow(_cursor, "medicineName");
+          final int _cursorIndexOfTimesCsv = CursorUtil.getColumnIndexOrThrow(_cursor, "timesCsv");
+          final int _cursorIndexOfDaysMask = CursorUtil.getColumnIndexOrThrow(_cursor, "daysMask");
+          final int _cursorIndexOfStartDate = CursorUtil.getColumnIndexOrThrow(_cursor, "startDate");
+          final int _cursorIndexOfEndDate = CursorUtil.getColumnIndexOrThrow(_cursor, "endDate");
+          final int _cursorIndexOfEnabled = CursorUtil.getColumnIndexOrThrow(_cursor, "enabled");
+          final int _cursorIndexOfPaused = CursorUtil.getColumnIndexOrThrow(_cursor, "paused");
+          final int _cursorIndexOfUpdatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "updatedAt");
+          final List<ReminderEntity> _result = new ArrayList<ReminderEntity>(_cursor.getCount());
+          while (_cursor.moveToNext()) {
+            final ReminderEntity _item;
+            final long _tmpId;
+            _tmpId = _cursor.getLong(_cursorIndexOfId);
+            final long _tmpMedicineId;
+            _tmpMedicineId = _cursor.getLong(_cursorIndexOfMedicineId);
+            final String _tmpMedicineName;
+            _tmpMedicineName = _cursor.getString(_cursorIndexOfMedicineName);
+            final String _tmpTimesCsv;
+            _tmpTimesCsv = _cursor.getString(_cursorIndexOfTimesCsv);
+            final int _tmpDaysMask;
+            _tmpDaysMask = _cursor.getInt(_cursorIndexOfDaysMask);
+            final String _tmpStartDate;
+            _tmpStartDate = _cursor.getString(_cursorIndexOfStartDate);
+            final String _tmpEndDate;
+            _tmpEndDate = _cursor.getString(_cursorIndexOfEndDate);
+            final boolean _tmpEnabled;
+            final int _tmp;
+            _tmp = _cursor.getInt(_cursorIndexOfEnabled);
+            _tmpEnabled = _tmp != 0;
+            final boolean _tmpPaused;
+            final int _tmp_1;
+            _tmp_1 = _cursor.getInt(_cursorIndexOfPaused);
+            _tmpPaused = _tmp_1 != 0;
+            final long _tmpUpdatedAt;
+            _tmpUpdatedAt = _cursor.getLong(_cursorIndexOfUpdatedAt);
+            _item = new ReminderEntity(_tmpId,_tmpMedicineId,_tmpMedicineName,_tmpTimesCsv,_tmpDaysMask,_tmpStartDate,_tmpEndDate,_tmpEnabled,_tmpPaused,_tmpUpdatedAt);
+            _result.add(_item);
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+        }
+      }
+
+      @Override
+      protected void finalize() {
+        _statement.release();
+      }
+    });
+  }
+
+  @Override
+  public Object activeReminders(final Continuation<? super List<ReminderEntity>> $completion) {
+    final String _sql = "SELECT * FROM ReminderEntity WHERE enabled = 1 AND paused = 0";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
+    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
+    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<List<ReminderEntity>>() {
+      @Override
+      @NonNull
+      public List<ReminderEntity> call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, "id");
+          final int _cursorIndexOfMedicineId = CursorUtil.getColumnIndexOrThrow(_cursor, "medicineId");
+          final int _cursorIndexOfMedicineName = CursorUtil.getColumnIndexOrThrow(_cursor, "medicineName");
+          final int _cursorIndexOfTimesCsv = CursorUtil.getColumnIndexOrThrow(_cursor, "timesCsv");
+          final int _cursorIndexOfDaysMask = CursorUtil.getColumnIndexOrThrow(_cursor, "daysMask");
+          final int _cursorIndexOfStartDate = CursorUtil.getColumnIndexOrThrow(_cursor, "startDate");
+          final int _cursorIndexOfEndDate = CursorUtil.getColumnIndexOrThrow(_cursor, "endDate");
+          final int _cursorIndexOfEnabled = CursorUtil.getColumnIndexOrThrow(_cursor, "enabled");
+          final int _cursorIndexOfPaused = CursorUtil.getColumnIndexOrThrow(_cursor, "paused");
+          final int _cursorIndexOfUpdatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "updatedAt");
+          final List<ReminderEntity> _result = new ArrayList<ReminderEntity>(_cursor.getCount());
+          while (_cursor.moveToNext()) {
+            final ReminderEntity _item;
+            final long _tmpId;
+            _tmpId = _cursor.getLong(_cursorIndexOfId);
+            final long _tmpMedicineId;
+            _tmpMedicineId = _cursor.getLong(_cursorIndexOfMedicineId);
+            final String _tmpMedicineName;
+            _tmpMedicineName = _cursor.getString(_cursorIndexOfMedicineName);
+            final String _tmpTimesCsv;
+            _tmpTimesCsv = _cursor.getString(_cursorIndexOfTimesCsv);
+            final int _tmpDaysMask;
+            _tmpDaysMask = _cursor.getInt(_cursorIndexOfDaysMask);
+            final String _tmpStartDate;
+            _tmpStartDate = _cursor.getString(_cursorIndexOfStartDate);
+            final String _tmpEndDate;
+            _tmpEndDate = _cursor.getString(_cursorIndexOfEndDate);
+            final boolean _tmpEnabled;
+            final int _tmp;
+            _tmp = _cursor.getInt(_cursorIndexOfEnabled);
+            _tmpEnabled = _tmp != 0;
+            final boolean _tmpPaused;
+            final int _tmp_1;
+            _tmp_1 = _cursor.getInt(_cursorIndexOfPaused);
+            _tmpPaused = _tmp_1 != 0;
+            final long _tmpUpdatedAt;
+            _tmpUpdatedAt = _cursor.getLong(_cursorIndexOfUpdatedAt);
+            _item = new ReminderEntity(_tmpId,_tmpMedicineId,_tmpMedicineName,_tmpTimesCsv,_tmpDaysMask,_tmpStartDate,_tmpEndDate,_tmpEnabled,_tmpPaused,_tmpUpdatedAt);
+            _result.add(_item);
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+          _statement.release();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Flow<List<ReminderEventEntity>> reminderEvents() {
+    final String _sql = "SELECT * FROM ReminderEventEntity ORDER BY scheduledTimeMillis DESC";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
+    return CoroutinesRoom.createFlow(__db, false, new String[] {"ReminderEventEntity"}, new Callable<List<ReminderEventEntity>>() {
+      @Override
+      @NonNull
+      public List<ReminderEventEntity> call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, "id");
+          final int _cursorIndexOfReminderId = CursorUtil.getColumnIndexOrThrow(_cursor, "reminderId");
+          final int _cursorIndexOfMedicineId = CursorUtil.getColumnIndexOrThrow(_cursor, "medicineId");
+          final int _cursorIndexOfMedicineName = CursorUtil.getColumnIndexOrThrow(_cursor, "medicineName");
+          final int _cursorIndexOfScheduledTimeMillis = CursorUtil.getColumnIndexOrThrow(_cursor, "scheduledTimeMillis");
+          final int _cursorIndexOfStatus = CursorUtil.getColumnIndexOrThrow(_cursor, "status");
+          final int _cursorIndexOfActionTimeMillis = CursorUtil.getColumnIndexOrThrow(_cursor, "actionTimeMillis");
+          final List<ReminderEventEntity> _result = new ArrayList<ReminderEventEntity>(_cursor.getCount());
+          while (_cursor.moveToNext()) {
+            final ReminderEventEntity _item;
+            final long _tmpId;
+            _tmpId = _cursor.getLong(_cursorIndexOfId);
+            final long _tmpReminderId;
+            _tmpReminderId = _cursor.getLong(_cursorIndexOfReminderId);
+            final long _tmpMedicineId;
+            _tmpMedicineId = _cursor.getLong(_cursorIndexOfMedicineId);
+            final String _tmpMedicineName;
+            _tmpMedicineName = _cursor.getString(_cursorIndexOfMedicineName);
+            final long _tmpScheduledTimeMillis;
+            _tmpScheduledTimeMillis = _cursor.getLong(_cursorIndexOfScheduledTimeMillis);
+            final String _tmpStatus;
+            _tmpStatus = _cursor.getString(_cursorIndexOfStatus);
+            final long _tmpActionTimeMillis;
+            _tmpActionTimeMillis = _cursor.getLong(_cursorIndexOfActionTimeMillis);
+            _item = new ReminderEventEntity(_tmpId,_tmpReminderId,_tmpMedicineId,_tmpMedicineName,_tmpScheduledTimeMillis,_tmpStatus,_tmpActionTimeMillis);
+            _result.add(_item);
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+        }
+      }
+
+      @Override
+      protected void finalize() {
+        _statement.release();
+      }
+    });
   }
 
   @NonNull
