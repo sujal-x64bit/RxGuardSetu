@@ -1,0 +1,208 @@
+package com.rxguard.setu
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.provider.Settings
+import android.speech.tts.TextToSpeech
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import java.util.Locale
+
+class MainActivity : ComponentActivity() {
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    setContent { RxTheme { App() } }
+  }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun App(vm: Vm = viewModel()) {
+  val context = LocalContext.current
+  val recalls by vm.recalls.collectAsStateWithLifecycle()
+  val history by vm.history.collectAsStateWithLifecycle()
+  val lang by vm.lang.collectAsStateWithLifecycle()
+  fun t(key: String) = tr(lang, key)
+
+  var tab by rememberSaveable { mutableStateOf("home") }
+  var query by rememberSaveable { mutableStateOf("") }
+  var camera by rememberSaveable { mutableStateOf(false) }
+  var cameraDenied by rememberSaveable { mutableStateOf(false) }
+  var raw by rememberSaveable { mutableStateOf("") }
+  var voiceMissing by rememberSaveable { mutableStateOf(false) }
+  var voiceReady by remember { mutableStateOf(false) }
+  var voiceFailed by remember { mutableStateOf(false) }
+
+  val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    camera = granted
+    cameraDenied = !granted
+  }
+  val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    if (uri != null) vm.import(uri)
+  }
+  val tts = remember {
+    TextToSpeech(context.applicationContext) { status ->
+      voiceReady = status == TextToSpeech.SUCCESS
+      voiceFailed = status != TextToSpeech.SUCCESS
+    }
+  }
+  DisposableEffect(Unit) { onDispose { tts.shutdown() } }
+
+  val cameraGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+  val activity = context as? android.app.Activity
+  val permanentlyDenied = (cameraDenied || (camera && !cameraGranted)) &&
+    activity != null &&
+    !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA)
+  val imported = recalls.any { !it.source.startsWith("SAMPLE") }
+  val latest = recalls.maxOfOrNull { it.updated } ?: "-"
+  val notice = noticeText(lang, vm.notice)
+  val tabs = listOf(
+    "home" to Icons.Filled.Home,
+    "scan" to Icons.Filled.PhotoCamera,
+    "db" to Icons.Filled.Search,
+    "log" to Icons.Filled.History,
+  )
+
+  Scaffold(
+    containerColor = MaterialTheme.colorScheme.background,
+    topBar = {
+      Column(Modifier.background(MaterialTheme.colorScheme.background)) {
+        CenterAlignedTopAppBar(
+          title = { Text("RxGuard Setu", fontWeight = FontWeight.SemiBold) },
+          colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            titleContentColor = MaterialTheme.colorScheme.onPrimary,
+          ),
+        )
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+          LanguagePicker(lang, vm::setLang, Modifier.widthIn(max = 720.dp).fillMaxWidth())
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.8f))
+      }
+    },
+    bottomBar = {
+      NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 3.dp) {
+        tabs.forEach { (key, icon) ->
+          NavigationBarItem(
+            selected = tab == key,
+            onClick = { tab = key },
+            icon = { Icon(icon, contentDescription = null) },
+            label = { Text(t(key), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            alwaysShowLabel = true,
+          )
+        }
+      }
+    },
+  ) { padding ->
+    Box(
+      Modifier.padding(padding).fillMaxSize(),
+      contentAlignment = Alignment.TopCenter,
+    ) {
+      Box(Modifier.widthIn(max = 720.dp).fillMaxHeight()) {
+        Crossfade(targetState = tab, animationSpec = tween(180), label = "tab_crossfade") { activeTab ->
+          when (activeTab) {
+          "home" -> HomeScreen(
+            t = ::t,
+            recalls = recalls,
+            history = history,
+            imported = imported,
+            latest = latest,
+            notice = notice,
+            noticeIsError = vm.notice is Notice.Rejected || vm.notice is Notice.Unreadable,
+            onScan = { tab = "scan" },
+            onHistory = { tab = "log" },
+            onImport = { picker.launch(arrayOf("text/*", "application/csv", "application/vnd.ms-excel")) },
+          )
+          "scan" -> ScanScreen(
+            t = ::t,
+            label = vm.label,
+            verdict = vm.verdict,
+            recalls = recalls,
+            latest = latest,
+            showCamera = camera && cameraGranted,
+            showDenied = cameraDenied || (camera && !cameraGranted),
+            showSettings = permanentlyDenied,
+            raw = raw,
+            voiceReady = voiceReady,
+            voiceFailed = voiceFailed,
+            voiceMissing = voiceMissing,
+            onCapture = { permission.launch(Manifest.permission.CAMERA) },
+            onOpenSettings = {
+              context.startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri()),
+              )
+            },
+            onRecognized = { text ->
+              raw = text
+              camera = false
+              vm.edit(parseLabel(text))
+            },
+            onEdit = { vm.edit(it) },
+            onVerify = { vm.verify() },
+            onSpeak = {
+              val verdict = vm.verdict ?: return@ScanScreen
+              voiceMissing = false
+              val languageOk = tts.setLanguage(Locale(listOf("en", "hi", "mr")[lang.coerceIn(0, 2)], "IN")) >= TextToSpeech.LANG_AVAILABLE
+              if (languageOk) {
+                val warning = expiryKey(vm.label.expiry)?.let { t(it) }
+                tts.speak(listOfNotNull(warning, t(verdict.outcome.name)).joinToString(" "), TextToSpeech.QUEUE_FLUSH, null, "v")
+              } else {
+                voiceMissing = true
+              }
+            },
+          )
+          "db" -> RecallScreen(t = ::t, recalls = recalls, query = query, onQuery = { query = it })
+          else -> HistoryScreen(t = ::t, history = history)
+          }
+        }
+      }
+    }
+  }
+}
