@@ -54,6 +54,7 @@ fun Scanner(
   val context = LocalContext.current
   val owner = LocalLifecycleOwner.current
   val camera = remember { LifecycleCameraController(context) }
+  val ocr = remember { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
   var busy by remember { mutableStateOf(false) }
   var error by remember { mutableStateOf("") }
   DisposableEffect(owner) {
@@ -62,7 +63,10 @@ fun Scanner(
     } catch (_: Exception) {
       error = captureFail
     }
-    onDispose { runCatching { camera.unbind() } }
+    onDispose {
+      runCatching { camera.unbind() }
+      runCatching { ocr.close() }
+    }
   }
   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Card(shape = RoundedCornerShape(16.dp)) {
@@ -93,7 +97,6 @@ fun Scanner(
                 error = captureFail
                 return
               }
-              val ocr = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
               ocr.process(InputImage.fromMediaImage(media, image.imageInfo.rotationDegrees))
                 .addOnSuccessListener { result ->
                   if (result.text.isBlank()) error = noText else onText(result.text)
@@ -101,7 +104,6 @@ fun Scanner(
                 .addOnFailureListener { error = ocrFail }
                 .addOnCompleteListener {
                   image.close()
-                  ocr.close()
                   busy = false
                 }
             }

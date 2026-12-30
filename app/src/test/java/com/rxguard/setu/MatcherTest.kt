@@ -69,4 +69,19 @@ class MatcherTest {
     assertEquals(words.getValue("home")[0], tr(-4, "home"))
     assertEquals(words.getValue("home")[2], tr(9, "home"))
   }
+
+  @Test fun ocrConfusionIsNearMatch() {
+    assertEquals(Outcome.NEAR_MATCH, compare("Samplecet", "DEM0-A1O23", "Samplecet", "DEMO-A1023"))
+    assertEquals(Outcome.NEAR_MATCH, compare("Samplecet", "5S80", "Samplecet", "5580"))
+  }
+
+  @Test fun csvSupportsQuotedCommas() {
+    val csv = """
+      batch,name,reason,source,updated
+      DEMO-N7001,Fauxzole 20 mg,"Demo: failed test, sample only",Clinic,2026-12-29
+    """.trimIndent()
+    val rows = parseCsv(csv)
+    assertEquals(1, rows?.size)
+    assertEquals("Demo: failed test, sample only", rows?.first()?.get(2))
+  }
 }

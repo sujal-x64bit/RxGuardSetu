@@ -6,6 +6,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.lifecycle.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -32,25 +33,38 @@ class Vm(private val app: Application) : AndroidViewModel(app) {
   fun setLang(i: Int) = viewModelScope.launch { app.prefs.edit { it[LANG] = i.coerceIn(0, 2) } }
   fun import(uri: android.net.Uri) = viewModelScope.launch {
     notice = try {
-      val text = withContext(Dispatchers.IO) { app.contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readText() } }
-      val rows = parseCsv(text)
-      if (rows == null) Notice.Rejected
-      else {
+      val rows = withContext(Dispatchers.IO) {
+        val stream = app.contentResolver.openInputStream(uri) ?: return@withContext null
+        val text = stream.bufferedReader().use { it.readText() }
+        parseCsv(text)
+      }
+      if (rows == null) {
+        Notice.Rejected
+      } else {
         dao.seed(rows.map { Recall(it[0], it[1], it[2], it[3], it[4]) })
         verdict = null
         Notice.Imported(rows.size)
       }
-    } catch (e: Exception) {
+    } catch (e: CancellationException) {
+      throw e
+    } catch (_: Exception) {
       Notice.Unreadable
     }
   }
   fun edit(l: Label) { label = l; verdict = null }
   fun verify() {
     val l = label
-    if (norm(l.batch).isEmpty() || recalls.value.isEmpty()) return
-    val hits = recalls.value.map { it to compare(l.name, l.batch, it.name, it.batch) }.filter { it.second != Outcome.NOT_LISTED }
-    val best = hits.minOfOrNull { it.second } ?: Outcome.NOT_LISTED
-    verdict = Verdict(best, hits.filter { it.second == best }.map { it.first })
-    viewModelScope.launch { dao.add(Check(name = l.name, batch = l.batch, expiry = l.expiry, outcome = best)) }
+    val currentRecalls = recalls.value
+    if (norm(l.batch).isEmpty() || currentRecalls.isEmpty()) return
+    viewModelScope.launch {
+      val (best, matchedRecords) = withContext(Dispatchers.Default) {
+        val hits = currentRecalls.map { it to compare(l.name, l.batch, it.name, it.batch) }
+          .filter { it.second != Outcome.NOT_LISTED }
+        val outcome = hits.minOfOrNull { it.second } ?: Outcome.NOT_LISTED
+        outcome to hits.filter { it.second == outcome }.map { it.first }
+      }
+      verdict = Verdict(best, matchedRecords)
+      dao.add(Check(name = l.name, batch = l.batch, expiry = l.expiry, outcome = best))
+    }
   }
 }
