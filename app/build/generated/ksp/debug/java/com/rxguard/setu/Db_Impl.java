@@ -32,10 +32,10 @@ public final class Db_Impl extends Db {
   @Override
   @NonNull
   protected SupportSQLiteOpenHelper createOpenHelper(@NonNull final DatabaseConfiguration config) {
-    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(5) {
+    final SupportSQLiteOpenHelper.Callback _openCallback = new RoomOpenHelper(config, new RoomOpenHelper.Delegate(6) {
       @Override
       public void createAllTables(@NonNull final SupportSQLiteDatabase db) {
-        db.execSQL("CREATE TABLE IF NOT EXISTS `Recall` (`batch` TEXT NOT NULL, `name` TEXT NOT NULL, `reason` TEXT NOT NULL, `source` TEXT NOT NULL, `updated` TEXT NOT NULL, PRIMARY KEY(`batch`, `name`))");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `Recall` (`batch` TEXT NOT NULL, `name` TEXT NOT NULL, `reason` TEXT NOT NULL, `source` TEXT NOT NULL, `updated` TEXT NOT NULL, `recallId` TEXT NOT NULL, `genericName` TEXT NOT NULL, `manufacturer` TEXT NOT NULL, `strength` TEXT NOT NULL, `dosageForm` TEXT NOT NULL, `recallStatus` TEXT NOT NULL, `sourceUrl` TEXT NOT NULL, PRIMARY KEY(`batch`, `name`))");
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_Recall_batch` ON `Recall` (`batch`)");
         db.execSQL("CREATE TABLE IF NOT EXISTS `Check` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `batch` TEXT NOT NULL, `expiry` TEXT NOT NULL, `outcome` TEXT NOT NULL, `time` INTEGER NOT NULL)");
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_Check_time` ON `Check` (`time`)");
@@ -47,8 +47,11 @@ public final class Db_Impl extends Db {
         db.execSQL("CREATE TABLE IF NOT EXISTS `ReminderEventEntity` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `reminderId` INTEGER NOT NULL, `medicineId` INTEGER NOT NULL, `medicineName` TEXT NOT NULL, `scheduledTimeMillis` INTEGER NOT NULL, `status` TEXT NOT NULL, `actionTimeMillis` INTEGER NOT NULL, FOREIGN KEY(`reminderId`) REFERENCES `ReminderEntity`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )");
         db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_ReminderEventEntity_reminderId_scheduledTimeMillis` ON `ReminderEventEntity` (`reminderId`, `scheduledTimeMillis`)");
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_ReminderEventEntity_medicineId` ON `ReminderEventEntity` (`medicineId`)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `RecallAlertEntity` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `medicineId` INTEGER NOT NULL, `medicineName` TEXT NOT NULL, `recallBatch` TEXT NOT NULL, `recallName` TEXT NOT NULL, `outcome` TEXT NOT NULL, `matchingReasons` TEXT NOT NULL, `source` TEXT NOT NULL, `sourceUrl` TEXT NOT NULL, `reviewed` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL)");
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_RecallAlertEntity_medicineId_recallBatch_recallName` ON `RecallAlertEntity` (`medicineId`, `recallBatch`, `recallName`)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `RecallSyncEntity` (`id` INTEGER NOT NULL, `datasetVersion` INTEGER NOT NULL, `recordCount` INTEGER NOT NULL, `lastSyncedAt` INTEGER NOT NULL, `sourceSummary` TEXT NOT NULL, PRIMARY KEY(`id`))");
         db.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)");
-        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ed2d1a18a2cf9ae110181843d9c51453')");
+        db.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4277a52019c2e8bb387a702117eb795e')");
       }
 
       @Override
@@ -58,6 +61,8 @@ public final class Db_Impl extends Db {
         db.execSQL("DROP TABLE IF EXISTS `Medicine`");
         db.execSQL("DROP TABLE IF EXISTS `ReminderEntity`");
         db.execSQL("DROP TABLE IF EXISTS `ReminderEventEntity`");
+        db.execSQL("DROP TABLE IF EXISTS `RecallAlertEntity`");
+        db.execSQL("DROP TABLE IF EXISTS `RecallSyncEntity`");
         final List<? extends RoomDatabase.Callback> _callbacks = mCallbacks;
         if (_callbacks != null) {
           for (RoomDatabase.Callback _callback : _callbacks) {
@@ -102,12 +107,19 @@ public final class Db_Impl extends Db {
       @NonNull
       public RoomOpenHelper.ValidationResult onValidateSchema(
           @NonNull final SupportSQLiteDatabase db) {
-        final HashMap<String, TableInfo.Column> _columnsRecall = new HashMap<String, TableInfo.Column>(5);
+        final HashMap<String, TableInfo.Column> _columnsRecall = new HashMap<String, TableInfo.Column>(12);
         _columnsRecall.put("batch", new TableInfo.Column("batch", "TEXT", true, 1, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsRecall.put("name", new TableInfo.Column("name", "TEXT", true, 2, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsRecall.put("reason", new TableInfo.Column("reason", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsRecall.put("source", new TableInfo.Column("source", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
         _columnsRecall.put("updated", new TableInfo.Column("updated", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecall.put("recallId", new TableInfo.Column("recallId", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecall.put("genericName", new TableInfo.Column("genericName", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecall.put("manufacturer", new TableInfo.Column("manufacturer", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecall.put("strength", new TableInfo.Column("strength", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecall.put("dosageForm", new TableInfo.Column("dosageForm", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecall.put("recallStatus", new TableInfo.Column("recallStatus", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecall.put("sourceUrl", new TableInfo.Column("sourceUrl", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
         final HashSet<TableInfo.ForeignKey> _foreignKeysRecall = new HashSet<TableInfo.ForeignKey>(0);
         final HashSet<TableInfo.Index> _indicesRecall = new HashSet<TableInfo.Index>(1);
         _indicesRecall.add(new TableInfo.Index("index_Recall_batch", false, Arrays.asList("batch"), Arrays.asList("ASC")));
@@ -204,9 +216,46 @@ public final class Db_Impl extends Db {
                   + " Expected:\n" + _infoReminderEventEntity + "\n"
                   + " Found:\n" + _existingReminderEventEntity);
         }
+        final HashMap<String, TableInfo.Column> _columnsRecallAlertEntity = new HashMap<String, TableInfo.Column>(11);
+        _columnsRecallAlertEntity.put("id", new TableInfo.Column("id", "INTEGER", true, 1, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecallAlertEntity.put("medicineId", new TableInfo.Column("medicineId", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecallAlertEntity.put("medicineName", new TableInfo.Column("medicineName", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecallAlertEntity.put("recallBatch", new TableInfo.Column("recallBatch", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecallAlertEntity.put("recallName", new TableInfo.Column("recallName", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecallAlertEntity.put("outcome", new TableInfo.Column("outcome", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecallAlertEntity.put("matchingReasons", new TableInfo.Column("matchingReasons", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecallAlertEntity.put("source", new TableInfo.Column("source", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecallAlertEntity.put("sourceUrl", new TableInfo.Column("sourceUrl", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecallAlertEntity.put("reviewed", new TableInfo.Column("reviewed", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecallAlertEntity.put("createdAt", new TableInfo.Column("createdAt", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        final HashSet<TableInfo.ForeignKey> _foreignKeysRecallAlertEntity = new HashSet<TableInfo.ForeignKey>(0);
+        final HashSet<TableInfo.Index> _indicesRecallAlertEntity = new HashSet<TableInfo.Index>(1);
+        _indicesRecallAlertEntity.add(new TableInfo.Index("index_RecallAlertEntity_medicineId_recallBatch_recallName", true, Arrays.asList("medicineId", "recallBatch", "recallName"), Arrays.asList("ASC", "ASC", "ASC")));
+        final TableInfo _infoRecallAlertEntity = new TableInfo("RecallAlertEntity", _columnsRecallAlertEntity, _foreignKeysRecallAlertEntity, _indicesRecallAlertEntity);
+        final TableInfo _existingRecallAlertEntity = TableInfo.read(db, "RecallAlertEntity");
+        if (!_infoRecallAlertEntity.equals(_existingRecallAlertEntity)) {
+          return new RoomOpenHelper.ValidationResult(false, "RecallAlertEntity(com.rxguard.setu.RecallAlertEntity).\n"
+                  + " Expected:\n" + _infoRecallAlertEntity + "\n"
+                  + " Found:\n" + _existingRecallAlertEntity);
+        }
+        final HashMap<String, TableInfo.Column> _columnsRecallSyncEntity = new HashMap<String, TableInfo.Column>(5);
+        _columnsRecallSyncEntity.put("id", new TableInfo.Column("id", "INTEGER", true, 1, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecallSyncEntity.put("datasetVersion", new TableInfo.Column("datasetVersion", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecallSyncEntity.put("recordCount", new TableInfo.Column("recordCount", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecallSyncEntity.put("lastSyncedAt", new TableInfo.Column("lastSyncedAt", "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        _columnsRecallSyncEntity.put("sourceSummary", new TableInfo.Column("sourceSummary", "TEXT", true, 0, null, TableInfo.CREATED_FROM_ENTITY));
+        final HashSet<TableInfo.ForeignKey> _foreignKeysRecallSyncEntity = new HashSet<TableInfo.ForeignKey>(0);
+        final HashSet<TableInfo.Index> _indicesRecallSyncEntity = new HashSet<TableInfo.Index>(0);
+        final TableInfo _infoRecallSyncEntity = new TableInfo("RecallSyncEntity", _columnsRecallSyncEntity, _foreignKeysRecallSyncEntity, _indicesRecallSyncEntity);
+        final TableInfo _existingRecallSyncEntity = TableInfo.read(db, "RecallSyncEntity");
+        if (!_infoRecallSyncEntity.equals(_existingRecallSyncEntity)) {
+          return new RoomOpenHelper.ValidationResult(false, "RecallSyncEntity(com.rxguard.setu.RecallSyncEntity).\n"
+                  + " Expected:\n" + _infoRecallSyncEntity + "\n"
+                  + " Found:\n" + _existingRecallSyncEntity);
+        }
         return new RoomOpenHelper.ValidationResult(true, null);
       }
-    }, "ed2d1a18a2cf9ae110181843d9c51453", "79df334fb722ceb85f8f1d3c84527b3f");
+    }, "4277a52019c2e8bb387a702117eb795e", "8d2b39875f9b2cd3f60c083dfd13f3ac");
     final SupportSQLiteOpenHelper.Configuration _sqliteConfig = SupportSQLiteOpenHelper.Configuration.builder(config.context).name(config.name).callback(_openCallback).build();
     final SupportSQLiteOpenHelper _helper = config.sqliteOpenHelperFactory.create(_sqliteConfig);
     return _helper;
@@ -217,7 +266,7 @@ public final class Db_Impl extends Db {
   protected InvalidationTracker createInvalidationTracker() {
     final HashMap<String, String> _shadowTablesMap = new HashMap<String, String>(0);
     final HashMap<String, Set<String>> _viewTables = new HashMap<String, Set<String>>(0);
-    return new InvalidationTracker(this, _shadowTablesMap, _viewTables, "Recall","Check","Medicine","ReminderEntity","ReminderEventEntity");
+    return new InvalidationTracker(this, _shadowTablesMap, _viewTables, "Recall","Check","Medicine","ReminderEntity","ReminderEventEntity","RecallAlertEntity","RecallSyncEntity");
   }
 
   @Override
@@ -238,6 +287,8 @@ public final class Db_Impl extends Db {
       _db.execSQL("DELETE FROM `Medicine`");
       _db.execSQL("DELETE FROM `ReminderEntity`");
       _db.execSQL("DELETE FROM `ReminderEventEntity`");
+      _db.execSQL("DELETE FROM `RecallAlertEntity`");
+      _db.execSQL("DELETE FROM `RecallSyncEntity`");
       super.setTransactionSuccessful();
     } finally {
       super.endTransaction();

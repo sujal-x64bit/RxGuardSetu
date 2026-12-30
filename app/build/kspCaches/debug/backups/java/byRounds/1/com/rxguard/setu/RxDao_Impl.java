@@ -3,6 +3,7 @@ package com.rxguard.setu;
 import android.database.Cursor;
 import android.os.CancellationSignal;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.room.CoroutinesRoom;
 import androidx.room.EntityInsertionAdapter;
 import androidx.room.RoomDatabase;
@@ -43,6 +44,10 @@ public final class RxDao_Impl implements RxDao {
 
   private final EntityInsertionAdapter<ReminderEventEntity> __insertionAdapterOfReminderEventEntity;
 
+  private final EntityInsertionAdapter<RecallAlertEntity> __insertionAdapterOfRecallAlertEntity;
+
+  private final EntityInsertionAdapter<RecallSyncEntity> __insertionAdapterOfRecallSyncEntity;
+
   private final SharedSQLiteStatement __preparedStmtOfUpdateMedicineQuantity;
 
   private final SharedSQLiteStatement __preparedStmtOfSetMedicineArchived;
@@ -57,13 +62,15 @@ public final class RxDao_Impl implements RxDao {
 
   private final SharedSQLiteStatement __preparedStmtOfUpdateReminderEventStatus;
 
+  private final SharedSQLiteStatement __preparedStmtOfMarkRecallAlertReviewed;
+
   public RxDao_Impl(@NonNull final RoomDatabase __db) {
     this.__db = __db;
     this.__insertionAdapterOfRecall = new EntityInsertionAdapter<Recall>(__db) {
       @Override
       @NonNull
       protected String createQuery() {
-        return "INSERT OR REPLACE INTO `Recall` (`batch`,`name`,`reason`,`source`,`updated`) VALUES (?,?,?,?,?)";
+        return "INSERT OR REPLACE INTO `Recall` (`batch`,`name`,`reason`,`source`,`updated`,`recallId`,`genericName`,`manufacturer`,`strength`,`dosageForm`,`recallStatus`,`sourceUrl`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)";
       }
 
       @Override
@@ -74,6 +81,13 @@ public final class RxDao_Impl implements RxDao {
         statement.bindString(3, entity.getReason());
         statement.bindString(4, entity.getSource());
         statement.bindString(5, entity.getUpdated());
+        statement.bindString(6, entity.getRecallId());
+        statement.bindString(7, entity.getGenericName());
+        statement.bindString(8, entity.getManufacturer());
+        statement.bindString(9, entity.getStrength());
+        statement.bindString(10, entity.getDosageForm());
+        statement.bindString(11, entity.getRecallStatus());
+        statement.bindString(12, entity.getSourceUrl());
       }
     };
     this.__insertionAdapterOfCheck = new EntityInsertionAdapter<Check>(__db) {
@@ -167,6 +181,47 @@ public final class RxDao_Impl implements RxDao {
         statement.bindLong(7, entity.getActionTimeMillis());
       }
     };
+    this.__insertionAdapterOfRecallAlertEntity = new EntityInsertionAdapter<RecallAlertEntity>(__db) {
+      @Override
+      @NonNull
+      protected String createQuery() {
+        return "INSERT OR IGNORE INTO `RecallAlertEntity` (`id`,`medicineId`,`medicineName`,`recallBatch`,`recallName`,`outcome`,`matchingReasons`,`source`,`sourceUrl`,`reviewed`,`createdAt`) VALUES (nullif(?, 0),?,?,?,?,?,?,?,?,?,?)";
+      }
+
+      @Override
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          @NonNull final RecallAlertEntity entity) {
+        statement.bindLong(1, entity.getId());
+        statement.bindLong(2, entity.getMedicineId());
+        statement.bindString(3, entity.getMedicineName());
+        statement.bindString(4, entity.getRecallBatch());
+        statement.bindString(5, entity.getRecallName());
+        statement.bindString(6, entity.getOutcome());
+        statement.bindString(7, entity.getMatchingReasons());
+        statement.bindString(8, entity.getSource());
+        statement.bindString(9, entity.getSourceUrl());
+        final int _tmp = entity.getReviewed() ? 1 : 0;
+        statement.bindLong(10, _tmp);
+        statement.bindLong(11, entity.getCreatedAt());
+      }
+    };
+    this.__insertionAdapterOfRecallSyncEntity = new EntityInsertionAdapter<RecallSyncEntity>(__db) {
+      @Override
+      @NonNull
+      protected String createQuery() {
+        return "INSERT OR REPLACE INTO `RecallSyncEntity` (`id`,`datasetVersion`,`recordCount`,`lastSyncedAt`,`sourceSummary`) VALUES (?,?,?,?,?)";
+      }
+
+      @Override
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          @NonNull final RecallSyncEntity entity) {
+        statement.bindLong(1, entity.getId());
+        statement.bindLong(2, entity.getDatasetVersion());
+        statement.bindLong(3, entity.getRecordCount());
+        statement.bindLong(4, entity.getLastSyncedAt());
+        statement.bindString(5, entity.getSourceSummary());
+      }
+    };
     this.__preparedStmtOfUpdateMedicineQuantity = new SharedSQLiteStatement(__db) {
       @Override
       @NonNull
@@ -220,6 +275,14 @@ public final class RxDao_Impl implements RxDao {
       @NonNull
       public String createQuery() {
         final String _query = "UPDATE ReminderEventEntity SET status = ?, actionTimeMillis = ? WHERE reminderId = ? AND scheduledTimeMillis = ?";
+        return _query;
+      }
+    };
+    this.__preparedStmtOfMarkRecallAlertReviewed = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "UPDATE RecallAlertEntity SET reviewed = 1 WHERE id = ?";
         return _query;
       }
     };
@@ -310,6 +373,44 @@ public final class RxDao_Impl implements RxDao {
           final Long _result = __insertionAdapterOfReminderEventEntity.insertAndReturnId(e);
           __db.setTransactionSuccessful();
           return _result;
+        } finally {
+          __db.endTransaction();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object insertRecallAlert(final RecallAlertEntity alert,
+      final Continuation<? super Long> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Long>() {
+      @Override
+      @NonNull
+      public Long call() throws Exception {
+        __db.beginTransaction();
+        try {
+          final Long _result = __insertionAdapterOfRecallAlertEntity.insertAndReturnId(alert);
+          __db.setTransactionSuccessful();
+          return _result;
+        } finally {
+          __db.endTransaction();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object upsertRecallSync(final RecallSyncEntity sync,
+      final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        __db.beginTransaction();
+        try {
+          __insertionAdapterOfRecallSyncEntity.insert(sync);
+          __db.setTransactionSuccessful();
+          return Unit.INSTANCE;
         } finally {
           __db.endTransaction();
         }
@@ -524,6 +625,32 @@ public final class RxDao_Impl implements RxDao {
   }
 
   @Override
+  public Object markRecallAlertReviewed(final long id,
+      final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        final SupportSQLiteStatement _stmt = __preparedStmtOfMarkRecallAlertReviewed.acquire();
+        int _argIndex = 1;
+        _stmt.bindLong(_argIndex, id);
+        try {
+          __db.beginTransaction();
+          try {
+            _stmt.executeUpdateDelete();
+            __db.setTransactionSuccessful();
+            return Unit.INSTANCE;
+          } finally {
+            __db.endTransaction();
+          }
+        } finally {
+          __preparedStmtOfMarkRecallAlertReviewed.release(_stmt);
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
   public Flow<List<Recall>> recalls() {
     final String _sql = "SELECT * FROM Recall";
     final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
@@ -538,6 +665,13 @@ public final class RxDao_Impl implements RxDao {
           final int _cursorIndexOfReason = CursorUtil.getColumnIndexOrThrow(_cursor, "reason");
           final int _cursorIndexOfSource = CursorUtil.getColumnIndexOrThrow(_cursor, "source");
           final int _cursorIndexOfUpdated = CursorUtil.getColumnIndexOrThrow(_cursor, "updated");
+          final int _cursorIndexOfRecallId = CursorUtil.getColumnIndexOrThrow(_cursor, "recallId");
+          final int _cursorIndexOfGenericName = CursorUtil.getColumnIndexOrThrow(_cursor, "genericName");
+          final int _cursorIndexOfManufacturer = CursorUtil.getColumnIndexOrThrow(_cursor, "manufacturer");
+          final int _cursorIndexOfStrength = CursorUtil.getColumnIndexOrThrow(_cursor, "strength");
+          final int _cursorIndexOfDosageForm = CursorUtil.getColumnIndexOrThrow(_cursor, "dosageForm");
+          final int _cursorIndexOfRecallStatus = CursorUtil.getColumnIndexOrThrow(_cursor, "recallStatus");
+          final int _cursorIndexOfSourceUrl = CursorUtil.getColumnIndexOrThrow(_cursor, "sourceUrl");
           final List<Recall> _result = new ArrayList<Recall>(_cursor.getCount());
           while (_cursor.moveToNext()) {
             final Recall _item;
@@ -551,7 +685,21 @@ public final class RxDao_Impl implements RxDao {
             _tmpSource = _cursor.getString(_cursorIndexOfSource);
             final String _tmpUpdated;
             _tmpUpdated = _cursor.getString(_cursorIndexOfUpdated);
-            _item = new Recall(_tmpBatch,_tmpName,_tmpReason,_tmpSource,_tmpUpdated);
+            final String _tmpRecallId;
+            _tmpRecallId = _cursor.getString(_cursorIndexOfRecallId);
+            final String _tmpGenericName;
+            _tmpGenericName = _cursor.getString(_cursorIndexOfGenericName);
+            final String _tmpManufacturer;
+            _tmpManufacturer = _cursor.getString(_cursorIndexOfManufacturer);
+            final String _tmpStrength;
+            _tmpStrength = _cursor.getString(_cursorIndexOfStrength);
+            final String _tmpDosageForm;
+            _tmpDosageForm = _cursor.getString(_cursorIndexOfDosageForm);
+            final String _tmpRecallStatus;
+            _tmpRecallStatus = _cursor.getString(_cursorIndexOfRecallStatus);
+            final String _tmpSourceUrl;
+            _tmpSourceUrl = _cursor.getString(_cursorIndexOfSourceUrl);
+            _item = new Recall(_tmpBatch,_tmpName,_tmpReason,_tmpSource,_tmpUpdated,_tmpRecallId,_tmpGenericName,_tmpManufacturer,_tmpStrength,_tmpDosageForm,_tmpRecallStatus,_tmpSourceUrl);
             _result.add(_item);
           }
           return _result;
@@ -944,6 +1092,155 @@ public final class RxDao_Impl implements RxDao {
     });
   }
 
+  @Override
+  public Flow<List<RecallAlertEntity>> recallAlerts() {
+    final String _sql = "SELECT * FROM RecallAlertEntity ORDER BY reviewed ASC, createdAt DESC";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
+    return CoroutinesRoom.createFlow(__db, false, new String[] {"RecallAlertEntity"}, new Callable<List<RecallAlertEntity>>() {
+      @Override
+      @NonNull
+      public List<RecallAlertEntity> call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, "id");
+          final int _cursorIndexOfMedicineId = CursorUtil.getColumnIndexOrThrow(_cursor, "medicineId");
+          final int _cursorIndexOfMedicineName = CursorUtil.getColumnIndexOrThrow(_cursor, "medicineName");
+          final int _cursorIndexOfRecallBatch = CursorUtil.getColumnIndexOrThrow(_cursor, "recallBatch");
+          final int _cursorIndexOfRecallName = CursorUtil.getColumnIndexOrThrow(_cursor, "recallName");
+          final int _cursorIndexOfOutcome = CursorUtil.getColumnIndexOrThrow(_cursor, "outcome");
+          final int _cursorIndexOfMatchingReasons = CursorUtil.getColumnIndexOrThrow(_cursor, "matchingReasons");
+          final int _cursorIndexOfSource = CursorUtil.getColumnIndexOrThrow(_cursor, "source");
+          final int _cursorIndexOfSourceUrl = CursorUtil.getColumnIndexOrThrow(_cursor, "sourceUrl");
+          final int _cursorIndexOfReviewed = CursorUtil.getColumnIndexOrThrow(_cursor, "reviewed");
+          final int _cursorIndexOfCreatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "createdAt");
+          final List<RecallAlertEntity> _result = new ArrayList<RecallAlertEntity>(_cursor.getCount());
+          while (_cursor.moveToNext()) {
+            final RecallAlertEntity _item;
+            final long _tmpId;
+            _tmpId = _cursor.getLong(_cursorIndexOfId);
+            final long _tmpMedicineId;
+            _tmpMedicineId = _cursor.getLong(_cursorIndexOfMedicineId);
+            final String _tmpMedicineName;
+            _tmpMedicineName = _cursor.getString(_cursorIndexOfMedicineName);
+            final String _tmpRecallBatch;
+            _tmpRecallBatch = _cursor.getString(_cursorIndexOfRecallBatch);
+            final String _tmpRecallName;
+            _tmpRecallName = _cursor.getString(_cursorIndexOfRecallName);
+            final String _tmpOutcome;
+            _tmpOutcome = _cursor.getString(_cursorIndexOfOutcome);
+            final String _tmpMatchingReasons;
+            _tmpMatchingReasons = _cursor.getString(_cursorIndexOfMatchingReasons);
+            final String _tmpSource;
+            _tmpSource = _cursor.getString(_cursorIndexOfSource);
+            final String _tmpSourceUrl;
+            _tmpSourceUrl = _cursor.getString(_cursorIndexOfSourceUrl);
+            final boolean _tmpReviewed;
+            final int _tmp;
+            _tmp = _cursor.getInt(_cursorIndexOfReviewed);
+            _tmpReviewed = _tmp != 0;
+            final long _tmpCreatedAt;
+            _tmpCreatedAt = _cursor.getLong(_cursorIndexOfCreatedAt);
+            _item = new RecallAlertEntity(_tmpId,_tmpMedicineId,_tmpMedicineName,_tmpRecallBatch,_tmpRecallName,_tmpOutcome,_tmpMatchingReasons,_tmpSource,_tmpSourceUrl,_tmpReviewed,_tmpCreatedAt);
+            _result.add(_item);
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+        }
+      }
+
+      @Override
+      protected void finalize() {
+        _statement.release();
+      }
+    });
+  }
+
+  @Override
+  public Flow<RecallSyncEntity> recallSync() {
+    final String _sql = "SELECT * FROM RecallSyncEntity WHERE id = 1";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
+    return CoroutinesRoom.createFlow(__db, false, new String[] {"RecallSyncEntity"}, new Callable<RecallSyncEntity>() {
+      @Override
+      @Nullable
+      public RecallSyncEntity call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, "id");
+          final int _cursorIndexOfDatasetVersion = CursorUtil.getColumnIndexOrThrow(_cursor, "datasetVersion");
+          final int _cursorIndexOfRecordCount = CursorUtil.getColumnIndexOrThrow(_cursor, "recordCount");
+          final int _cursorIndexOfLastSyncedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "lastSyncedAt");
+          final int _cursorIndexOfSourceSummary = CursorUtil.getColumnIndexOrThrow(_cursor, "sourceSummary");
+          final RecallSyncEntity _result;
+          if (_cursor.moveToFirst()) {
+            final int _tmpId;
+            _tmpId = _cursor.getInt(_cursorIndexOfId);
+            final int _tmpDatasetVersion;
+            _tmpDatasetVersion = _cursor.getInt(_cursorIndexOfDatasetVersion);
+            final int _tmpRecordCount;
+            _tmpRecordCount = _cursor.getInt(_cursorIndexOfRecordCount);
+            final long _tmpLastSyncedAt;
+            _tmpLastSyncedAt = _cursor.getLong(_cursorIndexOfLastSyncedAt);
+            final String _tmpSourceSummary;
+            _tmpSourceSummary = _cursor.getString(_cursorIndexOfSourceSummary);
+            _result = new RecallSyncEntity(_tmpId,_tmpDatasetVersion,_tmpRecordCount,_tmpLastSyncedAt,_tmpSourceSummary);
+          } else {
+            _result = null;
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+        }
+      }
+
+      @Override
+      protected void finalize() {
+        _statement.release();
+      }
+    });
+  }
+
+  @Override
+  public Object getRecallSyncOnce(final Continuation<? super RecallSyncEntity> $completion) {
+    final String _sql = "SELECT * FROM RecallSyncEntity WHERE id = 1";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
+    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
+    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<RecallSyncEntity>() {
+      @Override
+      @Nullable
+      public RecallSyncEntity call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, "id");
+          final int _cursorIndexOfDatasetVersion = CursorUtil.getColumnIndexOrThrow(_cursor, "datasetVersion");
+          final int _cursorIndexOfRecordCount = CursorUtil.getColumnIndexOrThrow(_cursor, "recordCount");
+          final int _cursorIndexOfLastSyncedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "lastSyncedAt");
+          final int _cursorIndexOfSourceSummary = CursorUtil.getColumnIndexOrThrow(_cursor, "sourceSummary");
+          final RecallSyncEntity _result;
+          if (_cursor.moveToFirst()) {
+            final int _tmpId;
+            _tmpId = _cursor.getInt(_cursorIndexOfId);
+            final int _tmpDatasetVersion;
+            _tmpDatasetVersion = _cursor.getInt(_cursorIndexOfDatasetVersion);
+            final int _tmpRecordCount;
+            _tmpRecordCount = _cursor.getInt(_cursorIndexOfRecordCount);
+            final long _tmpLastSyncedAt;
+            _tmpLastSyncedAt = _cursor.getLong(_cursorIndexOfLastSyncedAt);
+            final String _tmpSourceSummary;
+            _tmpSourceSummary = _cursor.getString(_cursorIndexOfSourceSummary);
+            _result = new RecallSyncEntity(_tmpId,_tmpDatasetVersion,_tmpRecordCount,_tmpLastSyncedAt,_tmpSourceSummary);
+          } else {
+            _result = null;
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+          _statement.release();
+        }
+      }
+    }, $completion);
+  }
+
   @NonNull
   public static List<Class<?>> getRequiredConverters() {
     return Collections.emptyList();
@@ -954,6 +1251,7 @@ public final class RxDao_Impl implements RxDao {
       case MATCH: return "MATCH";
       case NEAR_MATCH: return "NEAR_MATCH";
       case NOT_LISTED: return "NOT_LISTED";
+      case INSUFFICIENT_DATA: return "INSUFFICIENT_DATA";
       default: throw new IllegalArgumentException("Can't convert enum to string, unknown enum value: " + _value);
     }
   }
@@ -963,6 +1261,7 @@ public final class RxDao_Impl implements RxDao {
       case "MATCH": return Outcome.MATCH;
       case "NEAR_MATCH": return Outcome.NEAR_MATCH;
       case "NOT_LISTED": return Outcome.NOT_LISTED;
+      case "INSUFFICIENT_DATA": return Outcome.INSUFFICIENT_DATA;
       default: throw new IllegalArgumentException("Can't convert value to enum, unknown value: " + _value);
     }
   }

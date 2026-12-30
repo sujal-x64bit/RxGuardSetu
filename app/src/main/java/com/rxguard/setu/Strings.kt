@@ -263,6 +263,19 @@ val words = mapOf(
   "recall_alerts" to listOf("Cabinet recall alerts", "कैबिनेट रिकॉल अलर्ट", "कॅबिनेट रिकॉल अलर्ट"),
   "mark_reviewed" to listOf("Mark reviewed", "समीक्षित चिह्नित करें", "तपासलेले म्हणून चिन्हांकित करा"),
   "reviewed" to listOf("Reviewed", "समीक्षित", "तपासलेले"),
+  "privacy_title" to listOf("Privacy & Data", "गोपनीयता और डेटा", "गोपनीयता आणि डेटा"),
+  "privacy_note" to listOf(
+    "All medicines, reminders and check history stay on your device.",
+    "सभी दवाइयाँ, रिमाइंडर और जाँच इतिहास केवल आपके फ़ोन पर रहते हैं।",
+    "सर्व औषधे, स्मरणपत्रे आणि तपासणी इतिहास फक्त तुमच्या डिव्हाइसवर राहतो.",
+  ),
+  "export_cabinet" to listOf("Export cabinet CSV", "कैबिनेट CSV निर्यात करें", "कॅबिनेट CSV निर्यात करा"),
+  "delete_my_data" to listOf("Delete my data", "मेरा डेटा हटाएँ", "माझा डेटा हटवा"),
+  "delete_data_confirm" to listOf(
+    "Delete all saved medicines, reminders and check history? Recall records will be kept.",
+    "सभी सहेजी गई दवाइयाँ, रिमाइंडर और जाँच इतिहास हटाएँ? रिकॉल रिकॉर्ड सुरक्षित रहेंगे।",
+    "सर्व जतन केलेली औषधे, स्मरणपत्रे आणि तपासणी इतिहास हटवायचा का? रिकॉल नोंदी राहतील.",
+  ),
 )
 
 fun tr(lang: Int, key: String) = words.getValue(key)[lang.coerceIn(0, 2)]
@@ -273,6 +286,7 @@ fun shortKey(outcome: Outcome) = when (outcome) {
   Outcome.MATCH -> "short_MATCH"
   Outcome.NEAR_MATCH -> "short_NEAR"
   Outcome.NOT_LISTED -> "short_NONE"
+  Outcome.INSUFFICIENT_DATA -> "short_INSUFFICIENT"
 }
 
 fun noticeText(lang: Int, notice: Notice): String? = when (notice) {

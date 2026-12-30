@@ -103,6 +103,10 @@ fun App(vm: Vm = viewModel()) {
   val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
     if (uri != null) vm.import(uri)
   }
+  val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+    if (uri != null) vm.exportCabinetCsv(uri) {}
+  }
+  var showDeleteDataDialog by remember { mutableStateOf(false) }
   val tts = remember {
     TextToSpeech(context.applicationContext) { status ->
       voiceReady = status == TextToSpeech.SUCCESS
@@ -177,6 +181,8 @@ fun App(vm: Vm = viewModel()) {
             onScan = { tab = "scan" },
             onHistory = { tab = "log" },
             onImport = { picker.launch(arrayOf("text/*", "application/csv", "application/vnd.ms-excel")) },
+            onExportCabinet = { exportLauncher.launch("rxguard_cabinet.csv") },
+            onDeleteUserData = { showDeleteDataDialog = true },
           )
           "scan" -> ScanScreen(
             t = ::t,
@@ -322,6 +328,22 @@ fun App(vm: Vm = viewModel()) {
           else -> HistoryScreen(t = ::t, history = history)
           }
         }
+      }
+      if (showDeleteDataDialog) {
+        androidx.compose.material3.AlertDialog(
+          onDismissRequest = { showDeleteDataDialog = false },
+          title = { Text(t("delete_my_data")) },
+          text = { Text(t("delete_data_confirm")) },
+          confirmButton = {
+            androidx.compose.material3.TextButton(onClick = {
+              showDeleteDataDialog = false
+              vm.clearAllUserData {}
+            }) { Text(t("delete")) }
+          },
+          dismissButton = {
+            androidx.compose.material3.TextButton(onClick = { showDeleteDataDialog = false }) { Text(t("cancel")) }
+          },
+        )
       }
     }
   }

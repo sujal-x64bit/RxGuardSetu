@@ -164,6 +164,33 @@ class Vm(private val app: Application) : AndroidViewModel(app) {
   fun markRecallAlertReviewed(id: Long) = viewModelScope.launch(Dispatchers.IO) {
     dao.markRecallAlertReviewed(id)
   }
+  fun exportCabinetCsv(uri: android.net.Uri, onDone: (Boolean) -> Unit) = viewModelScope.launch {
+    val ok = withContext(Dispatchers.IO) {
+      runCatching {
+        val meds = medicines.value
+        val csv = buildString {
+          appendLine("name,genericName,manufacturer,batch,strength,dosageForm,expiry,purchaseDate,quantity,notes,archived")
+          for (m in meds) {
+            fun esc(s: String) = "\"${s.replace("\"", "\"\"")}\""
+            appendLine("${esc(m.name)},${esc(m.genericName)},${esc(m.manufacturer)},${esc(m.batch)},${esc(m.strength)},${esc(m.dosageForm)},${esc(m.expiry)},${esc(m.purchaseDate)},${m.quantity},${esc(m.notes)},${m.archived}")
+          }
+        }
+        app.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(csv) } ?: return@runCatching false
+        true
+      }.getOrDefault(false)
+    }
+    onDone(ok)
+  }
+  fun clearAllUserData(onDone: () -> Unit) = viewModelScope.launch {
+    withContext(Dispatchers.IO) {
+      dao.clearRecallAlerts()
+      dao.clearReminders()
+      dao.clearMedicines()
+      dao.clearHistory()
+    }
+    verdict = null
+    onDone()
+  }
   fun edit(l: Label) { label = l; verdict = null }
   fun verify() {
     val l = label

@@ -58,6 +58,8 @@ fun HomeScreen(
   onScan: () -> Unit,
   onHistory: () -> Unit,
   onImport: () -> Unit,
+  onExportCabinet: (() -> Unit)? = null,
+  onDeleteUserData: (() -> Unit)? = null,
 ) {
   val day = today()
   Column(
@@ -129,6 +131,18 @@ fun HomeScreen(
       Text("${t("latest")}: $latest", style = MaterialTheme.typography.bodyMedium)
       Text(t("incomplete"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
       ActionButton(t("import"), Icons.Filled.Download, onImport, filled = false, modifier = Modifier.padding(top = 6.dp))
+    }
+    if (onExportCabinet != null || onDeleteUserData != null) {
+      SurfaceCard {
+        SectionTitle(t("privacy_title"))
+        Text(t("privacy_note"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (onExportCabinet != null) {
+          ActionButton(t("export_cabinet"), Icons.Filled.Download, onExportCabinet, filled = false)
+        }
+        if (onDeleteUserData != null) {
+          ActionButton(t("delete_my_data"), Icons.Filled.Close, onDeleteUserData, filled = false)
+        }
+      }
     }
     if (notice != null) {
       SurfaceCard(

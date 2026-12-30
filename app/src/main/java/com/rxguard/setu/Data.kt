@@ -145,6 +145,10 @@ data class ReminderEventEntity(
   @Query("SELECT * FROM RecallSyncEntity WHERE id = 1") fun recallSync(): Flow<RecallSyncEntity?>
   @Query("SELECT * FROM RecallSyncEntity WHERE id = 1") suspend fun getRecallSyncOnce(): RecallSyncEntity?
   @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertRecallSync(sync: RecallSyncEntity)
+  @Query("DELETE FROM `Check`") suspend fun clearHistory()
+  @Query("DELETE FROM Medicine") suspend fun clearMedicines()
+  @Query("DELETE FROM ReminderEntity") suspend fun clearReminders()
+  @Query("DELETE FROM RecallAlertEntity") suspend fun clearRecallAlerts()
 }
 @Database(entities = [Recall::class, Check::class, Medicine::class, ReminderEntity::class, ReminderEventEntity::class, RecallAlertEntity::class, RecallSyncEntity::class], version = 6, exportSchema = false)
 abstract class Db : RoomDatabase() {
