@@ -3,6 +3,7 @@ package com.rxguard.setu
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.speech.tts.TextToSpeech
@@ -24,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Medication
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -70,6 +72,8 @@ fun App(vm: Vm = viewModel()) {
   val recalls by vm.recalls.collectAsStateWithLifecycle()
   val history by vm.history.collectAsStateWithLifecycle()
   val medicines by vm.medicines.collectAsStateWithLifecycle()
+  val reminders by vm.reminders.collectAsStateWithLifecycle()
+  val reminderEvents by vm.reminderEvents.collectAsStateWithLifecycle()
   val warningDays by vm.warningDays.collectAsStateWithLifecycle()
   val lang by vm.lang.collectAsStateWithLifecycle()
   fun t(key: String) = tr(lang, key)
@@ -77,6 +81,13 @@ fun App(vm: Vm = viewModel()) {
   var tab by rememberSaveable { mutableStateOf("home") }
   var selectedMedicineId by rememberSaveable { mutableStateOf<Long?>(null) }
   var editingMedicine by remember { mutableStateOf<Medicine?>(null) }
+  var selectedReminderId by rememberSaveable { mutableStateOf<Long?>(null) }
+  var addingOrEditingReminder by rememberSaveable { mutableStateOf(false) }
+  var editingReminder by remember { mutableStateOf<ReminderEntity?>(null) }
+  var hasNotifPerm by remember { mutableStateOf(ReminderNotificationHelper.hasPermission(context)) }
+  val notifPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    hasNotifPerm = granted
+  }
   var query by rememberSaveable { mutableStateOf("") }
   var camera by rememberSaveable { mutableStateOf(false) }
   var cameraDenied by rememberSaveable { mutableStateOf(false) }
@@ -111,6 +122,7 @@ fun App(vm: Vm = viewModel()) {
   val tabs = listOf(
     "home" to Icons.Filled.Home,
     "cabinet" to Icons.Filled.Medication,
+    "reminders" to Icons.Filled.Notifications,
     "scan" to Icons.Filled.PhotoCamera,
     "db" to Icons.Filled.Search,
     "log" to Icons.Filled.History,
@@ -250,6 +262,59 @@ fun App(vm: Vm = viewModel()) {
                   editingMedicine = Medicine(name = "", manufacturer = "", expiry = "", quantity = 1)
                 },
                 onSelect = { med -> selectedMedicineId = med.id },
+              )
+            }
+          }
+          "reminders" -> {
+            val selectedRem = reminders.firstOrNull { it.id == selectedReminderId }
+            when {
+              addingOrEditingReminder -> AddEditReminderScreen(
+                t = ::t,
+                medicines = medicines,
+                initial = editingReminder,
+                onSave = { rem ->
+                  vm.saveReminder(rem) {
+                    addingOrEditingReminder = false
+                    editingReminder = null
+                  }
+                },
+                onCancel = {
+                  addingOrEditingReminder = false
+                  editingReminder = null
+                },
+              )
+              selectedRem != null -> ReminderDetailScreen(
+                t = ::t,
+                reminder = selectedRem,
+                onBack = { selectedReminderId = null },
+                onEdit = {
+                  editingReminder = selectedRem
+                  addingOrEditingReminder = true
+                },
+                onTogglePause = { vm.setReminderPaused(selectedRem, !selectedRem.paused) },
+                onDelete = {
+                  vm.deleteReminder(selectedRem.id)
+                  selectedReminderId = null
+                },
+              )
+              else -> ReminderDashboardScreen(
+                t = ::t,
+                reminders = reminders,
+                events = reminderEvents,
+                hasNotifPermission = hasNotifPerm,
+                onRequestNotifPermission = {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                  }
+                },
+                onAdd = {
+                  editingReminder = null
+                  addingOrEditingReminder = true
+                },
+                onSelectReminder = { rem -> selectedReminderId = rem.id },
+                onRecordAction = { rId, mId, mName, ts, status ->
+                  vm.recordReminderAction(rId, mId, mName, ts, status)
+                },
               )
             }
           }

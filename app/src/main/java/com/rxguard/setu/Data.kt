@@ -30,6 +30,51 @@ data class Medicine(
   val archived: Boolean = false,
   val updatedAt: Long = System.currentTimeMillis(),
 )
+@Entity(
+  foreignKeys = [
+    ForeignKey(
+      entity = Medicine::class,
+      parentColumns = ["id"],
+      childColumns = ["medicineId"],
+      onDelete = ForeignKey.CASCADE,
+    ),
+  ],
+  indices = [Index(value = ["medicineId"])],
+)
+data class ReminderEntity(
+  @PrimaryKey(autoGenerate = true) val id: Long = 0,
+  val medicineId: Long,
+  val medicineName: String,
+  val timesCsv: String,
+  val daysMask: Int = 127,
+  val startDate: String,
+  val endDate: String = "",
+  val enabled: Boolean = true,
+  val paused: Boolean = false,
+  val updatedAt: Long = System.currentTimeMillis(),
+)
+
+@Entity(
+  foreignKeys = [
+    ForeignKey(
+      entity = ReminderEntity::class,
+      parentColumns = ["id"],
+      childColumns = ["reminderId"],
+      onDelete = ForeignKey.CASCADE,
+    ),
+  ],
+  indices = [Index(value = ["reminderId", "scheduledTimeMillis"], unique = true), Index(value = ["medicineId"])],
+)
+data class ReminderEventEntity(
+  @PrimaryKey(autoGenerate = true) val id: Long = 0,
+  val reminderId: Long,
+  val medicineId: Long,
+  val medicineName: String,
+  val scheduledTimeMillis: Long,
+  val status: String,
+  val actionTimeMillis: Long = System.currentTimeMillis(),
+)
+
 @Dao interface RxDao {
   @Query("SELECT * FROM Recall") fun recalls(): Flow<List<Recall>>
   @Query("SELECT * FROM `Check` ORDER BY time DESC") fun history(): Flow<List<Check>>
@@ -43,13 +88,25 @@ data class Medicine(
   @Query("UPDATE Medicine SET archived = :archived, updatedAt = :updatedAt WHERE id = :id")
   suspend fun setMedicineArchived(id: Long, archived: Boolean, updatedAt: Long = System.currentTimeMillis())
   @Query("DELETE FROM Medicine WHERE id = :id") suspend fun deleteMedicine(id: Long)
+  @Query("SELECT * FROM ReminderEntity ORDER BY updatedAt DESC") fun reminders(): Flow<List<ReminderEntity>>
+  @Query("SELECT * FROM ReminderEntity WHERE enabled = 1 AND paused = 0") suspend fun activeReminders(): List<ReminderEntity>
+  @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertReminder(r: ReminderEntity): Long
+  @Query("UPDATE ReminderEntity SET enabled = :enabled, updatedAt = :updatedAt WHERE id = :id")
+  suspend fun setReminderEnabled(id: Long, enabled: Boolean, updatedAt: Long = System.currentTimeMillis())
+  @Query("UPDATE ReminderEntity SET paused = :paused, updatedAt = :updatedAt WHERE id = :id")
+  suspend fun setReminderPaused(id: Long, paused: Boolean, updatedAt: Long = System.currentTimeMillis())
+  @Query("DELETE FROM ReminderEntity WHERE id = :id") suspend fun deleteReminder(id: Long)
+  @Query("SELECT * FROM ReminderEventEntity ORDER BY scheduledTimeMillis DESC") fun reminderEvents(): Flow<List<ReminderEventEntity>>
+  @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertReminderEvent(e: ReminderEventEntity): Long
+  @Query("UPDATE ReminderEventEntity SET status = :status, actionTimeMillis = :actionTimeMillis WHERE reminderId = :reminderId AND scheduledTimeMillis = :scheduledTimeMillis")
+  suspend fun updateReminderEventStatus(reminderId: Long, scheduledTimeMillis: Long, status: String, actionTimeMillis: Long = System.currentTimeMillis())
 }
-@Database(entities = [Recall::class, Check::class, Medicine::class], version = 4, exportSchema = false)
+@Database(entities = [Recall::class, Check::class, Medicine::class, ReminderEntity::class, ReminderEventEntity::class], version = 5, exportSchema = false)
 abstract class Db : RoomDatabase() {
   abstract fun dao(): RxDao
   companion object {
     @Volatile private var i: Db? = null
-    fun get(c: Context) = i ?: synchronized(this) { i ?: Room.databaseBuilder(c.applicationContext, Db::class.java, "rx.db").addMigrations(upgrade, addIndices, addMedicineTable).build().also { i = it } }
+    fun get(c: Context) = i ?: synchronized(this) { i ?: Room.databaseBuilder(c.applicationContext, Db::class.java, "rx.db").addMigrations(upgrade, addIndices, addMedicineTable, addReminderTables).build().also { i = it } }
   }
 }
 // Rebuilds the recall table (samples are re-seeded); history is kept.
@@ -90,6 +147,44 @@ private val addMedicineTable = object : androidx.room.migration.Migration(3, 4) 
     )
     db.execSQL("CREATE INDEX IF NOT EXISTS `index_Medicine_name_batch` ON `Medicine` (`name`, `batch`)")
     db.execSQL("CREATE INDEX IF NOT EXISTS `index_Medicine_archived` ON `Medicine` (`archived`)")
+  }
+}
+private val addReminderTables = object : androidx.room.migration.Migration(4, 5) {
+  override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+    db.execSQL(
+      """
+      CREATE TABLE IF NOT EXISTS `ReminderEntity` (
+        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+        `medicineId` INTEGER NOT NULL,
+        `medicineName` TEXT NOT NULL,
+        `timesCsv` TEXT NOT NULL,
+        `daysMask` INTEGER NOT NULL,
+        `startDate` TEXT NOT NULL,
+        `endDate` TEXT NOT NULL,
+        `enabled` INTEGER NOT NULL,
+        `paused` INTEGER NOT NULL,
+        `updatedAt` INTEGER NOT NULL,
+        FOREIGN KEY(`medicineId`) REFERENCES `Medicine`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+      )
+      """.trimIndent(),
+    )
+    db.execSQL("CREATE INDEX IF NOT EXISTS `index_ReminderEntity_medicineId` ON `ReminderEntity` (`medicineId`)")
+    db.execSQL(
+      """
+      CREATE TABLE IF NOT EXISTS `ReminderEventEntity` (
+        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+        `reminderId` INTEGER NOT NULL,
+        `medicineId` INTEGER NOT NULL,
+        `medicineName` TEXT NOT NULL,
+        `scheduledTimeMillis` INTEGER NOT NULL,
+        `status` TEXT NOT NULL,
+        `actionTimeMillis` INTEGER NOT NULL,
+        FOREIGN KEY(`reminderId`) REFERENCES `ReminderEntity`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+      )
+      """.trimIndent(),
+    )
+    db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_ReminderEventEntity_reminderId_scheduledTimeMillis` ON `ReminderEventEntity` (`reminderId`, `scheduledTimeMillis`)")
+    db.execSQL("CREATE INDEX IF NOT EXISTS `index_ReminderEventEntity_medicineId` ON `ReminderEventEntity` (`medicineId`)")
   }
 }
 val samples = listOf(

@@ -25,9 +25,12 @@ sealed interface Notice {
 class Vm(private val app: Application) : AndroidViewModel(app) {
   private val dao = Db.get(app).dao()
   private val cabinetRepo = CabinetRepository(dao)
+  private val reminderRepo = ReminderRepository(dao, AndroidReminderScheduler(app))
   val recalls = dao.recalls().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
   val history = dao.history().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
   val medicines = cabinetRepo.medicines.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+  val reminders = reminderRepo.reminders.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+  val reminderEvents = reminderRepo.events.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
   val lang = app.prefs.data.map { (it[LANG] ?: 0).coerceIn(0, 2) }.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
   val warningDays = app.prefs.data.map { (it[WARN_DAYS] ?: 30).coerceIn(7, 180) }.stateIn(viewModelScope, SharingStarted.Eagerly, 30)
   var label by mutableStateOf(Label("", "", ""))
@@ -53,6 +56,28 @@ class Vm(private val app: Application) : AndroidViewModel(app) {
   }
   fun deleteMedicine(id: Long) = viewModelScope.launch(Dispatchers.IO) {
     cabinetRepo.delete(id)
+  }
+  fun saveReminder(reminder: ReminderEntity, onSaved: () -> Unit) = viewModelScope.launch {
+    withContext(Dispatchers.IO) { reminderRepo.save(reminder) }
+    onSaved()
+  }
+  fun setReminderEnabled(reminder: ReminderEntity, enabled: Boolean) = viewModelScope.launch(Dispatchers.IO) {
+    reminderRepo.setEnabled(reminder, enabled)
+  }
+  fun setReminderPaused(reminder: ReminderEntity, paused: Boolean) = viewModelScope.launch(Dispatchers.IO) {
+    reminderRepo.setPaused(reminder, paused)
+  }
+  fun deleteReminder(id: Long) = viewModelScope.launch(Dispatchers.IO) {
+    reminderRepo.delete(id)
+  }
+  fun recordReminderAction(
+    reminderId: Long,
+    medicineId: Long,
+    medicineName: String,
+    scheduledTimeMillis: Long,
+    status: ReminderStatus,
+  ) = viewModelScope.launch(Dispatchers.IO) {
+    reminderRepo.recordEvent(reminderId, medicineId, medicineName, scheduledTimeMillis, status)
   }
   fun import(uri: android.net.Uri) = viewModelScope.launch {
     notice = try {
