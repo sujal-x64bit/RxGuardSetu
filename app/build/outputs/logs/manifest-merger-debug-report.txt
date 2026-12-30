@@ -161,13 +161,15 @@ MERGED from [com.google.android.odml:image:1.0.0-beta1] C:\Users\Sujal\.gradle\c
 	android:appComponentFactory
 		ADDED from [androidx.core:core:1.13.1] C:\Users\Sujal\.gradle\caches\8.9\transforms\af19c7e1dff59c494b00b46e212ebbae\transformed\core-1.13.1\AndroidManifest.xml:28:18-86
 	android:supportsRtl
-		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:5:82-108
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:5:110-136
 	android:label
-		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:5:53-81
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:5:81-109
 	android:icon
-		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:5:16-52
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:5:44-80
+	android:allowBackup
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:5:16-43
 	android:theme
-		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:5:109-145
+		ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:5:137-173
 activity#com.rxguard.setu.MainActivity
 ADDED from D:\incursion-hackathon-26\RxGuardSetu-3\RxGuardSetu\app\src\main\AndroidManifest.xml:6:5-8:32
 	android:windowSoftInputMode

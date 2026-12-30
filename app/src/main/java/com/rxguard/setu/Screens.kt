@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Medication
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -160,6 +161,7 @@ fun ScanScreen(
   onEdit: (Label) -> Unit,
   onVerify: () -> Unit,
   onSpeak: () -> Unit,
+  onSaveToCabinet: (() -> Unit)? = null,
 ) {
   val batchFocus = remember { FocusRequester() }
   val expiryFocus = remember { FocusRequester() }
@@ -244,6 +246,9 @@ fun ScanScreen(
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
           VerdictBlock(verdict, label.expiry, latest, recalls.size, t)
           ActionButton(t("speak"), Icons.Filled.VolumeUp, onSpeak, enabled = voiceReady && !voiceFailed, filled = false)
+          if (onSaveToCabinet != null) {
+            ActionButton(t("save_to_cabinet"), Icons.Filled.Medication, onSaveToCabinet, filled = false)
+          }
           if (voiceFailed || voiceMissing) {
             Text(t("voice_missing"), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
           }

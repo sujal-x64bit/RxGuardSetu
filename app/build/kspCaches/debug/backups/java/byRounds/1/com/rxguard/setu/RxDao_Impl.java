@@ -1,17 +1,20 @@
 package com.rxguard.setu;
 
 import android.database.Cursor;
+import android.os.CancellationSignal;
 import androidx.annotation.NonNull;
 import androidx.room.CoroutinesRoom;
 import androidx.room.EntityInsertionAdapter;
 import androidx.room.RoomDatabase;
 import androidx.room.RoomSQLiteQuery;
+import androidx.room.SharedSQLiteStatement;
 import androidx.room.util.CursorUtil;
 import androidx.room.util.DBUtil;
 import androidx.sqlite.db.SupportSQLiteStatement;
 import java.lang.Class;
 import java.lang.Exception;
 import java.lang.IllegalArgumentException;
+import java.lang.Long;
 import java.lang.Object;
 import java.lang.Override;
 import java.lang.String;
@@ -33,6 +36,14 @@ public final class RxDao_Impl implements RxDao {
   private final EntityInsertionAdapter<Recall> __insertionAdapterOfRecall;
 
   private final EntityInsertionAdapter<Check> __insertionAdapterOfCheck;
+
+  private final EntityInsertionAdapter<Medicine> __insertionAdapterOfMedicine;
+
+  private final SharedSQLiteStatement __preparedStmtOfUpdateMedicineQuantity;
+
+  private final SharedSQLiteStatement __preparedStmtOfSetMedicineArchived;
+
+  private final SharedSQLiteStatement __preparedStmtOfDeleteMedicine;
 
   public RxDao_Impl(@NonNull final RoomDatabase __db) {
     this.__db = __db;
@@ -71,6 +82,60 @@ public final class RxDao_Impl implements RxDao {
         statement.bindLong(6, entity.getTime());
       }
     };
+    this.__insertionAdapterOfMedicine = new EntityInsertionAdapter<Medicine>(__db) {
+      @Override
+      @NonNull
+      protected String createQuery() {
+        return "INSERT OR REPLACE INTO `Medicine` (`id`,`name`,`genericName`,`manufacturer`,`batch`,`strength`,`dosageForm`,`expiry`,`purchaseDate`,`quantity`,`notes`,`ocrExtracted`,`userConfirmed`,`archived`,`updatedAt`) VALUES (nullif(?, 0),?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+      }
+
+      @Override
+      protected void bind(@NonNull final SupportSQLiteStatement statement,
+          @NonNull final Medicine entity) {
+        statement.bindLong(1, entity.getId());
+        statement.bindString(2, entity.getName());
+        statement.bindString(3, entity.getGenericName());
+        statement.bindString(4, entity.getManufacturer());
+        statement.bindString(5, entity.getBatch());
+        statement.bindString(6, entity.getStrength());
+        statement.bindString(7, entity.getDosageForm());
+        statement.bindString(8, entity.getExpiry());
+        statement.bindString(9, entity.getPurchaseDate());
+        statement.bindLong(10, entity.getQuantity());
+        statement.bindString(11, entity.getNotes());
+        final int _tmp = entity.getOcrExtracted() ? 1 : 0;
+        statement.bindLong(12, _tmp);
+        final int _tmp_1 = entity.getUserConfirmed() ? 1 : 0;
+        statement.bindLong(13, _tmp_1);
+        final int _tmp_2 = entity.getArchived() ? 1 : 0;
+        statement.bindLong(14, _tmp_2);
+        statement.bindLong(15, entity.getUpdatedAt());
+      }
+    };
+    this.__preparedStmtOfUpdateMedicineQuantity = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "UPDATE Medicine SET quantity = ?, updatedAt = ? WHERE id = ?";
+        return _query;
+      }
+    };
+    this.__preparedStmtOfSetMedicineArchived = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "UPDATE Medicine SET archived = ?, updatedAt = ? WHERE id = ?";
+        return _query;
+      }
+    };
+    this.__preparedStmtOfDeleteMedicine = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "DELETE FROM Medicine WHERE id = ?";
+        return _query;
+      }
+    };
   }
 
   @Override
@@ -104,6 +169,110 @@ public final class RxDao_Impl implements RxDao {
           return Unit.INSTANCE;
         } finally {
           __db.endTransaction();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object upsertMedicine(final Medicine m, final Continuation<? super Long> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Long>() {
+      @Override
+      @NonNull
+      public Long call() throws Exception {
+        __db.beginTransaction();
+        try {
+          final Long _result = __insertionAdapterOfMedicine.insertAndReturnId(m);
+          __db.setTransactionSuccessful();
+          return _result;
+        } finally {
+          __db.endTransaction();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object updateMedicineQuantity(final long id, final int quantity, final long updatedAt,
+      final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        final SupportSQLiteStatement _stmt = __preparedStmtOfUpdateMedicineQuantity.acquire();
+        int _argIndex = 1;
+        _stmt.bindLong(_argIndex, quantity);
+        _argIndex = 2;
+        _stmt.bindLong(_argIndex, updatedAt);
+        _argIndex = 3;
+        _stmt.bindLong(_argIndex, id);
+        try {
+          __db.beginTransaction();
+          try {
+            _stmt.executeUpdateDelete();
+            __db.setTransactionSuccessful();
+            return Unit.INSTANCE;
+          } finally {
+            __db.endTransaction();
+          }
+        } finally {
+          __preparedStmtOfUpdateMedicineQuantity.release(_stmt);
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object setMedicineArchived(final long id, final boolean archived, final long updatedAt,
+      final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        final SupportSQLiteStatement _stmt = __preparedStmtOfSetMedicineArchived.acquire();
+        int _argIndex = 1;
+        final int _tmp = archived ? 1 : 0;
+        _stmt.bindLong(_argIndex, _tmp);
+        _argIndex = 2;
+        _stmt.bindLong(_argIndex, updatedAt);
+        _argIndex = 3;
+        _stmt.bindLong(_argIndex, id);
+        try {
+          __db.beginTransaction();
+          try {
+            _stmt.executeUpdateDelete();
+            __db.setTransactionSuccessful();
+            return Unit.INSTANCE;
+          } finally {
+            __db.endTransaction();
+          }
+        } finally {
+          __preparedStmtOfSetMedicineArchived.release(_stmt);
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object deleteMedicine(final long id, final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        final SupportSQLiteStatement _stmt = __preparedStmtOfDeleteMedicine.acquire();
+        int _argIndex = 1;
+        _stmt.bindLong(_argIndex, id);
+        try {
+          __db.beginTransaction();
+          try {
+            _stmt.executeUpdateDelete();
+            __db.setTransactionSuccessful();
+            return Unit.INSTANCE;
+          } finally {
+            __db.endTransaction();
+          }
+        } finally {
+          __preparedStmtOfDeleteMedicine.release(_stmt);
         }
       }
     }, $completion);
@@ -198,6 +367,163 @@ public final class RxDao_Impl implements RxDao {
         _statement.release();
       }
     });
+  }
+
+  @Override
+  public Flow<List<Medicine>> medicines() {
+    final String _sql = "SELECT * FROM Medicine ORDER BY archived ASC, updatedAt DESC";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
+    return CoroutinesRoom.createFlow(__db, false, new String[] {"Medicine"}, new Callable<List<Medicine>>() {
+      @Override
+      @NonNull
+      public List<Medicine> call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, "id");
+          final int _cursorIndexOfName = CursorUtil.getColumnIndexOrThrow(_cursor, "name");
+          final int _cursorIndexOfGenericName = CursorUtil.getColumnIndexOrThrow(_cursor, "genericName");
+          final int _cursorIndexOfManufacturer = CursorUtil.getColumnIndexOrThrow(_cursor, "manufacturer");
+          final int _cursorIndexOfBatch = CursorUtil.getColumnIndexOrThrow(_cursor, "batch");
+          final int _cursorIndexOfStrength = CursorUtil.getColumnIndexOrThrow(_cursor, "strength");
+          final int _cursorIndexOfDosageForm = CursorUtil.getColumnIndexOrThrow(_cursor, "dosageForm");
+          final int _cursorIndexOfExpiry = CursorUtil.getColumnIndexOrThrow(_cursor, "expiry");
+          final int _cursorIndexOfPurchaseDate = CursorUtil.getColumnIndexOrThrow(_cursor, "purchaseDate");
+          final int _cursorIndexOfQuantity = CursorUtil.getColumnIndexOrThrow(_cursor, "quantity");
+          final int _cursorIndexOfNotes = CursorUtil.getColumnIndexOrThrow(_cursor, "notes");
+          final int _cursorIndexOfOcrExtracted = CursorUtil.getColumnIndexOrThrow(_cursor, "ocrExtracted");
+          final int _cursorIndexOfUserConfirmed = CursorUtil.getColumnIndexOrThrow(_cursor, "userConfirmed");
+          final int _cursorIndexOfArchived = CursorUtil.getColumnIndexOrThrow(_cursor, "archived");
+          final int _cursorIndexOfUpdatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "updatedAt");
+          final List<Medicine> _result = new ArrayList<Medicine>(_cursor.getCount());
+          while (_cursor.moveToNext()) {
+            final Medicine _item;
+            final long _tmpId;
+            _tmpId = _cursor.getLong(_cursorIndexOfId);
+            final String _tmpName;
+            _tmpName = _cursor.getString(_cursorIndexOfName);
+            final String _tmpGenericName;
+            _tmpGenericName = _cursor.getString(_cursorIndexOfGenericName);
+            final String _tmpManufacturer;
+            _tmpManufacturer = _cursor.getString(_cursorIndexOfManufacturer);
+            final String _tmpBatch;
+            _tmpBatch = _cursor.getString(_cursorIndexOfBatch);
+            final String _tmpStrength;
+            _tmpStrength = _cursor.getString(_cursorIndexOfStrength);
+            final String _tmpDosageForm;
+            _tmpDosageForm = _cursor.getString(_cursorIndexOfDosageForm);
+            final String _tmpExpiry;
+            _tmpExpiry = _cursor.getString(_cursorIndexOfExpiry);
+            final String _tmpPurchaseDate;
+            _tmpPurchaseDate = _cursor.getString(_cursorIndexOfPurchaseDate);
+            final int _tmpQuantity;
+            _tmpQuantity = _cursor.getInt(_cursorIndexOfQuantity);
+            final String _tmpNotes;
+            _tmpNotes = _cursor.getString(_cursorIndexOfNotes);
+            final boolean _tmpOcrExtracted;
+            final int _tmp;
+            _tmp = _cursor.getInt(_cursorIndexOfOcrExtracted);
+            _tmpOcrExtracted = _tmp != 0;
+            final boolean _tmpUserConfirmed;
+            final int _tmp_1;
+            _tmp_1 = _cursor.getInt(_cursorIndexOfUserConfirmed);
+            _tmpUserConfirmed = _tmp_1 != 0;
+            final boolean _tmpArchived;
+            final int _tmp_2;
+            _tmp_2 = _cursor.getInt(_cursorIndexOfArchived);
+            _tmpArchived = _tmp_2 != 0;
+            final long _tmpUpdatedAt;
+            _tmpUpdatedAt = _cursor.getLong(_cursorIndexOfUpdatedAt);
+            _item = new Medicine(_tmpId,_tmpName,_tmpGenericName,_tmpManufacturer,_tmpBatch,_tmpStrength,_tmpDosageForm,_tmpExpiry,_tmpPurchaseDate,_tmpQuantity,_tmpNotes,_tmpOcrExtracted,_tmpUserConfirmed,_tmpArchived,_tmpUpdatedAt);
+            _result.add(_item);
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+        }
+      }
+
+      @Override
+      protected void finalize() {
+        _statement.release();
+      }
+    });
+  }
+
+  @Override
+  public Object activeMedicines(final Continuation<? super List<Medicine>> $completion) {
+    final String _sql = "SELECT * FROM Medicine WHERE archived = 0";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
+    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
+    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<List<Medicine>>() {
+      @Override
+      @NonNull
+      public List<Medicine> call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, "id");
+          final int _cursorIndexOfName = CursorUtil.getColumnIndexOrThrow(_cursor, "name");
+          final int _cursorIndexOfGenericName = CursorUtil.getColumnIndexOrThrow(_cursor, "genericName");
+          final int _cursorIndexOfManufacturer = CursorUtil.getColumnIndexOrThrow(_cursor, "manufacturer");
+          final int _cursorIndexOfBatch = CursorUtil.getColumnIndexOrThrow(_cursor, "batch");
+          final int _cursorIndexOfStrength = CursorUtil.getColumnIndexOrThrow(_cursor, "strength");
+          final int _cursorIndexOfDosageForm = CursorUtil.getColumnIndexOrThrow(_cursor, "dosageForm");
+          final int _cursorIndexOfExpiry = CursorUtil.getColumnIndexOrThrow(_cursor, "expiry");
+          final int _cursorIndexOfPurchaseDate = CursorUtil.getColumnIndexOrThrow(_cursor, "purchaseDate");
+          final int _cursorIndexOfQuantity = CursorUtil.getColumnIndexOrThrow(_cursor, "quantity");
+          final int _cursorIndexOfNotes = CursorUtil.getColumnIndexOrThrow(_cursor, "notes");
+          final int _cursorIndexOfOcrExtracted = CursorUtil.getColumnIndexOrThrow(_cursor, "ocrExtracted");
+          final int _cursorIndexOfUserConfirmed = CursorUtil.getColumnIndexOrThrow(_cursor, "userConfirmed");
+          final int _cursorIndexOfArchived = CursorUtil.getColumnIndexOrThrow(_cursor, "archived");
+          final int _cursorIndexOfUpdatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "updatedAt");
+          final List<Medicine> _result = new ArrayList<Medicine>(_cursor.getCount());
+          while (_cursor.moveToNext()) {
+            final Medicine _item;
+            final long _tmpId;
+            _tmpId = _cursor.getLong(_cursorIndexOfId);
+            final String _tmpName;
+            _tmpName = _cursor.getString(_cursorIndexOfName);
+            final String _tmpGenericName;
+            _tmpGenericName = _cursor.getString(_cursorIndexOfGenericName);
+            final String _tmpManufacturer;
+            _tmpManufacturer = _cursor.getString(_cursorIndexOfManufacturer);
+            final String _tmpBatch;
+            _tmpBatch = _cursor.getString(_cursorIndexOfBatch);
+            final String _tmpStrength;
+            _tmpStrength = _cursor.getString(_cursorIndexOfStrength);
+            final String _tmpDosageForm;
+            _tmpDosageForm = _cursor.getString(_cursorIndexOfDosageForm);
+            final String _tmpExpiry;
+            _tmpExpiry = _cursor.getString(_cursorIndexOfExpiry);
+            final String _tmpPurchaseDate;
+            _tmpPurchaseDate = _cursor.getString(_cursorIndexOfPurchaseDate);
+            final int _tmpQuantity;
+            _tmpQuantity = _cursor.getInt(_cursorIndexOfQuantity);
+            final String _tmpNotes;
+            _tmpNotes = _cursor.getString(_cursorIndexOfNotes);
+            final boolean _tmpOcrExtracted;
+            final int _tmp;
+            _tmp = _cursor.getInt(_cursorIndexOfOcrExtracted);
+            _tmpOcrExtracted = _tmp != 0;
+            final boolean _tmpUserConfirmed;
+            final int _tmp_1;
+            _tmp_1 = _cursor.getInt(_cursorIndexOfUserConfirmed);
+            _tmpUserConfirmed = _tmp_1 != 0;
+            final boolean _tmpArchived;
+            final int _tmp_2;
+            _tmp_2 = _cursor.getInt(_cursorIndexOfArchived);
+            _tmpArchived = _tmp_2 != 0;
+            final long _tmpUpdatedAt;
+            _tmpUpdatedAt = _cursor.getLong(_cursorIndexOfUpdatedAt);
+            _item = new Medicine(_tmpId,_tmpName,_tmpGenericName,_tmpManufacturer,_tmpBatch,_tmpStrength,_tmpDosageForm,_tmpExpiry,_tmpPurchaseDate,_tmpQuantity,_tmpNotes,_tmpOcrExtracted,_tmpUserConfirmed,_tmpArchived,_tmpUpdatedAt);
+            _result.add(_item);
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+          _statement.release();
+        }
+      }
+    }, $completion);
   }
 
   @NonNull

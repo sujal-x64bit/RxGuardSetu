@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Medication
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -68,10 +69,14 @@ fun App(vm: Vm = viewModel()) {
   val context = LocalContext.current
   val recalls by vm.recalls.collectAsStateWithLifecycle()
   val history by vm.history.collectAsStateWithLifecycle()
+  val medicines by vm.medicines.collectAsStateWithLifecycle()
+  val warningDays by vm.warningDays.collectAsStateWithLifecycle()
   val lang by vm.lang.collectAsStateWithLifecycle()
   fun t(key: String) = tr(lang, key)
 
   var tab by rememberSaveable { mutableStateOf("home") }
+  var selectedMedicineId by rememberSaveable { mutableStateOf<Long?>(null) }
+  var editingMedicine by remember { mutableStateOf<Medicine?>(null) }
   var query by rememberSaveable { mutableStateOf("") }
   var camera by rememberSaveable { mutableStateOf(false) }
   var cameraDenied by rememberSaveable { mutableStateOf(false) }
@@ -105,6 +110,7 @@ fun App(vm: Vm = viewModel()) {
   val notice = noticeText(lang, vm.notice)
   val tabs = listOf(
     "home" to Icons.Filled.Home,
+    "cabinet" to Icons.Filled.Medication,
     "scan" to Icons.Filled.PhotoCamera,
     "db" to Icons.Filled.Search,
     "log" to Icons.Filled.History,
@@ -197,7 +203,56 @@ fun App(vm: Vm = viewModel()) {
                 voiceMissing = true
               }
             },
+            onSaveToCabinet = {
+              editingMedicine = Medicine(
+                name = vm.label.name,
+                manufacturer = "",
+                batch = vm.label.batch,
+                expiry = vm.label.expiry,
+                quantity = 1,
+                ocrExtracted = raw.isNotEmpty(),
+                userConfirmed = raw.isEmpty(),
+              )
+              selectedMedicineId = null
+              tab = "cabinet"
+            },
           )
+          "cabinet" -> {
+            val editing = editingMedicine
+            val selected = medicines.firstOrNull { it.id == selectedMedicineId }
+            when {
+              editing != null -> AddEditMedicineScreen(
+                t = ::t,
+                initial = editing,
+                onSave = { med, qty, allowDup, onResult -> vm.saveMedicine(med, qty, allowDup, onResult) },
+                onDone = { editingMedicine = null },
+                onCancel = { editingMedicine = null },
+              )
+              selected != null -> MedicineDetailScreen(
+                t = ::t,
+                medicine = selected,
+                warningDays = warningDays,
+                onBack = { selectedMedicineId = null },
+                onEdit = { editingMedicine = selected },
+                onQuantityChange = { newQty -> vm.updateMedicineQuantity(selected.id, newQty) },
+                onToggleArchive = { vm.setMedicineArchived(selected.id, !selected.archived) },
+                onDelete = {
+                  vm.deleteMedicine(selected.id)
+                  selectedMedicineId = null
+                },
+              )
+              else -> CabinetScreen(
+                t = ::t,
+                medicines = medicines,
+                warningDays = warningDays,
+                onWarningDaysChange = { vm.setWarningDays(it) },
+                onAdd = {
+                  editingMedicine = Medicine(name = "", manufacturer = "", expiry = "", quantity = 1)
+                },
+                onSelect = { med -> selectedMedicineId = med.id },
+              )
+            }
+          }
           "db" -> RecallScreen(t = ::t, recalls = recalls, query = query, onQuery = { query = it })
           else -> HistoryScreen(t = ::t, history = history)
           }

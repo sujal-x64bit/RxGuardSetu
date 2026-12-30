@@ -12,6 +12,7 @@ import kotlinx.coroutines.withContext
 
 private val Application.prefs by preferencesDataStore("prefs")
 private val LANG = intPreferencesKey("lang")
+private val WARN_DAYS = intPreferencesKey("warn_days")
 data class Verdict(val outcome: Outcome, val records: List<Recall>)
 
 sealed interface Notice {
@@ -23,14 +24,36 @@ sealed interface Notice {
 
 class Vm(private val app: Application) : AndroidViewModel(app) {
   private val dao = Db.get(app).dao()
+  private val cabinetRepo = CabinetRepository(dao)
   val recalls = dao.recalls().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
   val history = dao.history().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+  val medicines = cabinetRepo.medicines.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
   val lang = app.prefs.data.map { (it[LANG] ?: 0).coerceIn(0, 2) }.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+  val warningDays = app.prefs.data.map { (it[WARN_DAYS] ?: 30).coerceIn(7, 180) }.stateIn(viewModelScope, SharingStarted.Eagerly, 30)
   var label by mutableStateOf(Label("", "", ""))
   var verdict by mutableStateOf<Verdict?>(null)
   var notice by mutableStateOf<Notice>(Notice.None)
   init { viewModelScope.launch { dao.seed(samples) } }
   fun setLang(i: Int) = viewModelScope.launch { app.prefs.edit { it[LANG] = i.coerceIn(0, 2) } }
+  fun setWarningDays(days: Int) = viewModelScope.launch { app.prefs.edit { it[WARN_DAYS] = days.coerceIn(7, 180) } }
+  fun saveMedicine(
+    medicine: Medicine,
+    quantityText: String,
+    allowDuplicate: Boolean = false,
+    onResult: (SaveMedicineResult) -> Unit,
+  ) = viewModelScope.launch {
+    val result = withContext(Dispatchers.IO) { cabinetRepo.save(medicine, quantityText, allowDuplicate) }
+    onResult(result)
+  }
+  fun updateMedicineQuantity(id: Long, newQuantity: Int) = viewModelScope.launch(Dispatchers.IO) {
+    cabinetRepo.updateQuantity(id, newQuantity)
+  }
+  fun setMedicineArchived(id: Long, archived: Boolean) = viewModelScope.launch(Dispatchers.IO) {
+    cabinetRepo.setArchived(id, archived)
+  }
+  fun deleteMedicine(id: Long) = viewModelScope.launch(Dispatchers.IO) {
+    cabinetRepo.delete(id)
+  }
   fun import(uri: android.net.Uri) = viewModelScope.launch {
     notice = try {
       val rows = withContext(Dispatchers.IO) {
