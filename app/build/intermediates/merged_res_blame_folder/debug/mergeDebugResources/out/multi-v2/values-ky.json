@@ -4,24 +4,7 @@
             "outputFile": "com.rxguard.setu.app-mergeDebugResources-63:/values-ky/values-ky.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\Sujal\\AppData\\Local\\Temp\\cursor-sandbox-cache\\ac1fbedc865f9f0c9bdc53680dfabd09\\gradle\\caches\\8.9\\transforms\\4c51139b68c6225026a1259c84c57a1a\\transformed\\foundation-release\\res\\values-ky\\values-ky.xml",
-                    "from": {
-                        "startLines": "2,3",
-                        "startColumns": "4,4",
-                        "startOffsets": "55,154",
-                        "endColumns": "98,103",
-                        "endOffsets": "149,253"
-                    },
-                    "to": {
-                        "startLines": "131,132",
-                        "startColumns": "4,4",
-                        "startOffsets": "13866,13965",
-                        "endColumns": "98,103",
-                        "endOffsets": "13960,14064"
-                    }
-                },
-                {
-                    "source": "C:\\Users\\Sujal\\AppData\\Local\\Temp\\cursor-sandbox-cache\\ac1fbedc865f9f0c9bdc53680dfabd09\\gradle\\caches\\8.9\\transforms\\9eaeed2a700b5412613ce491e69ff273\\transformed\\play-services-base-18.5.0\\res\\values-ky\\values.xml",
+                    "source": "C:\\Users\\Sujal\\.gradle\\caches\\8.9\\transforms\\9eaeed2a700b5412613ce491e69ff273\\transformed\\play-services-base-18.5.0\\res\\values-ky\\values.xml",
                     "from": {
                         "startLines": "4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20",
                         "startColumns": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
@@ -38,7 +21,7 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\Sujal\\AppData\\Local\\Temp\\cursor-sandbox-cache\\ac1fbedc865f9f0c9bdc53680dfabd09\\gradle\\caches\\8.9\\transforms\\dee5e38c73d1dd1bfb9c9730dd7da429\\transformed\\appcompat-1.6.1\\res\\values-ky\\values-ky.xml",
+                    "source": "C:\\Users\\Sujal\\.gradle\\caches\\8.9\\transforms\\dee5e38c73d1dd1bfb9c9730dd7da429\\transformed\\appcompat-1.6.1\\res\\values-ky\\values-ky.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -55,24 +38,7 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\Sujal\\AppData\\Local\\Temp\\cursor-sandbox-cache\\ac1fbedc865f9f0c9bdc53680dfabd09\\gradle\\caches\\8.9\\transforms\\1b5f938fdcf7511299cff6e006cace3a\\transformed\\ui-release\\res\\values-ky\\values-ky.xml",
-                    "from": {
-                        "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19",
-                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
-                        "startOffsets": "105,198,282,392,492,577,659,757,846,931,1016,1103,1176,1250,1323,1396,1475,1543",
-                        "endColumns": "92,83,109,99,84,81,97,88,84,84,86,72,73,72,72,78,67,117",
-                        "endOffsets": "193,277,387,487,572,654,752,841,926,1011,1098,1171,1245,1318,1391,1470,1538,1656"
-                    },
-                    "to": {
-                        "startLines": "36,37,56,57,58,59,60,118,119,120,121,123,124,125,126,128,129,130",
-                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
-                        "startOffsets": "3548,3641,5929,6039,6139,6224,6306,12779,12868,12953,13038,13207,13280,13354,13427,13601,13680,13748",
-                        "endColumns": "92,83,109,99,84,81,97,88,84,84,86,72,73,72,72,78,67,117",
-                        "endOffsets": "3636,3720,6034,6134,6219,6301,6399,12863,12948,13033,13120,13275,13349,13422,13495,13675,13743,13861"
-                    }
-                },
-                {
-                    "source": "C:\\Users\\Sujal\\AppData\\Local\\Temp\\cursor-sandbox-cache\\ac1fbedc865f9f0c9bdc53680dfabd09\\gradle\\caches\\8.9\\transforms\\af19c7e1dff59c494b00b46e212ebbae\\transformed\\core-1.13.1\\res\\values-ky\\values-ky.xml",
+                    "source": "C:\\Users\\Sujal\\.gradle\\caches\\8.9\\transforms\\af19c7e1dff59c494b00b46e212ebbae\\transformed\\core-1.13.1\\res\\values-ky\\values-ky.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9",
                         "startColumns": "4,4,4,4,4,4,4,4",
@@ -89,7 +55,24 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\Sujal\\AppData\\Local\\Temp\\cursor-sandbox-cache\\ac1fbedc865f9f0c9bdc53680dfabd09\\gradle\\caches\\8.9\\transforms\\d96e8864181ff29583df1391b0ce80d0\\transformed\\material3-release\\res\\values-ky\\values-ky.xml",
+                    "source": "C:\\Users\\Sujal\\.gradle\\caches\\8.9\\transforms\\4c51139b68c6225026a1259c84c57a1a\\transformed\\foundation-release\\res\\values-ky\\values-ky.xml",
+                    "from": {
+                        "startLines": "2,3",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,154",
+                        "endColumns": "98,103",
+                        "endOffsets": "149,253"
+                    },
+                    "to": {
+                        "startLines": "131,132",
+                        "startColumns": "4,4",
+                        "startOffsets": "13866,13965",
+                        "endColumns": "98,103",
+                        "endOffsets": "13960,14064"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\Sujal\\.gradle\\caches\\8.9\\transforms\\d96e8864181ff29583df1391b0ce80d0\\transformed\\material3-release\\res\\values-ky\\values-ky.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -106,7 +89,24 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\Sujal\\AppData\\Local\\Temp\\cursor-sandbox-cache\\ac1fbedc865f9f0c9bdc53680dfabd09\\gradle\\caches\\8.9\\transforms\\7c4e72255e21f635ccf1dd7ed163bf11\\transformed\\play-services-basement-18.4.0\\res\\values-ky\\values.xml",
+                    "source": "C:\\Users\\Sujal\\.gradle\\caches\\8.9\\transforms\\1b5f938fdcf7511299cff6e006cace3a\\transformed\\ui-release\\res\\values-ky\\values-ky.xml",
+                    "from": {
+                        "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19",
+                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "105,198,282,392,492,577,659,757,846,931,1016,1103,1176,1250,1323,1396,1475,1543",
+                        "endColumns": "92,83,109,99,84,81,97,88,84,84,86,72,73,72,72,78,67,117",
+                        "endOffsets": "193,277,387,487,572,654,752,841,926,1011,1098,1171,1245,1318,1391,1470,1538,1656"
+                    },
+                    "to": {
+                        "startLines": "36,37,56,57,58,59,60,118,119,120,121,123,124,125,126,128,129,130",
+                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "3548,3641,5929,6039,6139,6224,6306,12779,12868,12953,13038,13207,13280,13354,13427,13601,13680,13748",
+                        "endColumns": "92,83,109,99,84,81,97,88,84,84,86,72,73,72,72,78,67,117",
+                        "endOffsets": "3636,3720,6034,6134,6219,6301,6399,12863,12948,13033,13120,13275,13349,13422,13495,13675,13743,13861"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\Sujal\\.gradle\\caches\\8.9\\transforms\\7c4e72255e21f635ccf1dd7ed163bf11\\transformed\\play-services-basement-18.4.0\\res\\values-ky\\values.xml",
                     "from": {
                         "startLines": "4",
                         "startColumns": "0",

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.rxguard.setu.CabinetTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-30T08:35:31" hostname="LAPTOP-04A9SSBD" time="0.062">
+  <properties/>
+  <testcase name="addEditArchiveDeleteAndQuantityFlow" classname="com.rxguard.setu.CabinetTest" time="0.055"/>
+  <testcase name="invalidInputsAreRejected" classname="com.rxguard.setu.CabinetTest" time="0.001"/>
+  <testcase name="expiryStatusRespectsConfigurableWarningDays" classname="com.rxguard.setu.CabinetTest" time="0.002"/>
+  <testcase name="duplicateHandlingRespectsBatchAndArchived" classname="com.rxguard.setu.CabinetTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

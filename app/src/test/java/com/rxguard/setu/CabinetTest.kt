@@ -3,6 +3,7 @@ package com.rxguard.setu
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -47,6 +48,26 @@ private class FakeRxDao : RxDao {
   override suspend fun deleteMedicine(id: Long) {
     medFlow.value = medFlow.value.filterNot { it.id == id }
   }
+
+  override fun reminders(): Flow<List<ReminderEntity>> { return flowOf(emptyList()) }
+  override suspend fun activeReminders(): List<ReminderEntity> { return emptyList() }
+  override suspend fun upsertReminder(r: ReminderEntity): Long { return 0L }
+  override suspend fun setReminderEnabled(id: Long, enabled: Boolean, updatedAt: Long) {}
+  override suspend fun setReminderPaused(id: Long, paused: Boolean, updatedAt: Long) {}
+  override suspend fun deleteReminder(id: Long) {}
+  override fun reminderEvents(): Flow<List<ReminderEventEntity>> { return flowOf(emptyList()) }
+  override suspend fun insertReminderEvent(e: ReminderEventEntity): Long { return 0L }
+  override suspend fun updateReminderEventStatus(reminderId: Long, scheduledTimeMillis: Long, status: String, actionTimeMillis: Long) {}
+  override fun recallAlerts(): Flow<List<RecallAlertEntity>> { return flowOf(emptyList()) }
+  override suspend fun insertRecallAlert(alert: RecallAlertEntity): Long { return 0L }
+  override suspend fun markRecallAlertReviewed(id: Long) {}
+  override fun recallSync(): Flow<RecallSyncEntity?> { return flowOf(null) }
+  override suspend fun getRecallSyncOnce(): RecallSyncEntity? { return null }
+  override suspend fun upsertRecallSync(sync: RecallSyncEntity) {}
+  override suspend fun clearHistory() {}
+  override suspend fun clearMedicines() {}
+  override suspend fun clearReminders() {}
+  override suspend fun clearRecallAlerts() {}
 }
 
 class CabinetTest {

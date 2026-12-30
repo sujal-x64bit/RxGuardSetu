@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.rxguard.setu.MatcherTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-30T08:39:32" hostname="LAPTOP-04A9SSBD" time="0.03">
+  <properties/>
+  <testcase name="exactBatchAndNameIsMatch" classname="com.rxguard.setu.MatcherTest" time="0.001"/>
+  <testcase name="emptyBatchIsNotListed" classname="com.rxguard.setu.MatcherTest" time="0.0"/>
+  <testcase name="sameBatchDifferentNameIsNearMatch" classname="com.rxguard.setu.MatcherTest" time="0.0"/>
+  <testcase name="expiryBoundaries" classname="com.rxguard.setu.MatcherTest" time="0.001"/>
+  <testcase name="parsesATypicalLabel" classname="com.rxguard.setu.MatcherTest" time="0.018"/>
+  <testcase name="oneCharacterBatchDifferenceIsNearMatch" classname="com.rxguard.setu.MatcherTest" time="0.002"/>
+  <testcase name="csvRequiresTheExactHeaderAndValidDates" classname="com.rxguard.setu.MatcherTest" time="0.002"/>
+  <testcase name="languageIndexIsClamped" classname="com.rxguard.setu.MatcherTest" time="0.002"/>
+  <testcase name="everyPhraseHasThreeLanguages" classname="com.rxguard.setu.MatcherTest" time="0.0"/>
+  <testcase name="ocrConfusionIsNearMatch" classname="com.rxguard.setu.MatcherTest" time="0.0"/>
+  <testcase name="differentBatchIsNotListed" classname="com.rxguard.setu.MatcherTest" time="0.0"/>
+  <testcase name="csvSupportsQuotedCommas" classname="com.rxguard.setu.MatcherTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -3,6 +3,7 @@ package com.rxguard.setu
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -74,6 +75,17 @@ private class FakeReminderDao : RxDao {
       if (it.reminderId == reminderId && it.scheduledTimeMillis == scheduledTimeMillis) it.copy(status = status, actionTimeMillis = actionTimeMillis) else it
     }
   }
+
+  override fun recallAlerts(): Flow<List<RecallAlertEntity>> = flowOf(emptyList())
+  override suspend fun insertRecallAlert(alert: RecallAlertEntity): Long = 0L
+  override suspend fun markRecallAlertReviewed(id: Long) {}
+  override fun recallSync(): Flow<RecallSyncEntity?> = flowOf(null)
+  override suspend fun getRecallSyncOnce(): RecallSyncEntity? = null
+  override suspend fun upsertRecallSync(sync: RecallSyncEntity) {}
+  override suspend fun clearHistory() {}
+  override suspend fun clearMedicines() {}
+  override suspend fun clearReminders() {}
+  override suspend fun clearRecallAlerts() {}
 }
 
 class ReminderTest {

@@ -64,6 +64,14 @@ public final class RxDao_Impl implements RxDao {
 
   private final SharedSQLiteStatement __preparedStmtOfMarkRecallAlertReviewed;
 
+  private final SharedSQLiteStatement __preparedStmtOfClearHistory;
+
+  private final SharedSQLiteStatement __preparedStmtOfClearMedicines;
+
+  private final SharedSQLiteStatement __preparedStmtOfClearReminders;
+
+  private final SharedSQLiteStatement __preparedStmtOfClearRecallAlerts;
+
   public RxDao_Impl(@NonNull final RoomDatabase __db) {
     this.__db = __db;
     this.__insertionAdapterOfRecall = new EntityInsertionAdapter<Recall>(__db) {
@@ -283,6 +291,38 @@ public final class RxDao_Impl implements RxDao {
       @NonNull
       public String createQuery() {
         final String _query = "UPDATE RecallAlertEntity SET reviewed = 1 WHERE id = ?";
+        return _query;
+      }
+    };
+    this.__preparedStmtOfClearHistory = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "DELETE FROM `Check`";
+        return _query;
+      }
+    };
+    this.__preparedStmtOfClearMedicines = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "DELETE FROM Medicine";
+        return _query;
+      }
+    };
+    this.__preparedStmtOfClearReminders = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "DELETE FROM ReminderEntity";
+        return _query;
+      }
+    };
+    this.__preparedStmtOfClearRecallAlerts = new SharedSQLiteStatement(__db) {
+      @Override
+      @NonNull
+      public String createQuery() {
+        final String _query = "DELETE FROM RecallAlertEntity";
         return _query;
       }
     };
@@ -645,6 +685,98 @@ public final class RxDao_Impl implements RxDao {
           }
         } finally {
           __preparedStmtOfMarkRecallAlertReviewed.release(_stmt);
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object clearHistory(final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        final SupportSQLiteStatement _stmt = __preparedStmtOfClearHistory.acquire();
+        try {
+          __db.beginTransaction();
+          try {
+            _stmt.executeUpdateDelete();
+            __db.setTransactionSuccessful();
+            return Unit.INSTANCE;
+          } finally {
+            __db.endTransaction();
+          }
+        } finally {
+          __preparedStmtOfClearHistory.release(_stmt);
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object clearMedicines(final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        final SupportSQLiteStatement _stmt = __preparedStmtOfClearMedicines.acquire();
+        try {
+          __db.beginTransaction();
+          try {
+            _stmt.executeUpdateDelete();
+            __db.setTransactionSuccessful();
+            return Unit.INSTANCE;
+          } finally {
+            __db.endTransaction();
+          }
+        } finally {
+          __preparedStmtOfClearMedicines.release(_stmt);
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object clearReminders(final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        final SupportSQLiteStatement _stmt = __preparedStmtOfClearReminders.acquire();
+        try {
+          __db.beginTransaction();
+          try {
+            _stmt.executeUpdateDelete();
+            __db.setTransactionSuccessful();
+            return Unit.INSTANCE;
+          } finally {
+            __db.endTransaction();
+          }
+        } finally {
+          __preparedStmtOfClearReminders.release(_stmt);
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object clearRecallAlerts(final Continuation<? super Unit> $completion) {
+    return CoroutinesRoom.execute(__db, true, new Callable<Unit>() {
+      @Override
+      @NonNull
+      public Unit call() throws Exception {
+        final SupportSQLiteStatement _stmt = __preparedStmtOfClearRecallAlerts.acquire();
+        try {
+          __db.beginTransaction();
+          try {
+            _stmt.executeUpdateDelete();
+            __db.setTransactionSuccessful();
+            return Unit.INSTANCE;
+          } finally {
+            __db.endTransaction();
+          }
+        } finally {
+          __preparedStmtOfClearRecallAlerts.release(_stmt);
         }
       }
     }, $completion);
