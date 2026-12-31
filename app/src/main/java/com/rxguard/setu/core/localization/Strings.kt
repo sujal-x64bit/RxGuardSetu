@@ -1,5 +1,8 @@
 package com.rxguard.setu.core.localization
 
+import com.rxguard.setu.Notice
+import com.rxguard.setu.features.recall.Outcome
+
 // Order of every list: English, Hindi, Marathi.
 val words = mapOf(
   "offline" to listOf("Offline database", "ऑफ़लाइन डेटाबेस", "ऑफलाइन डेटाबेस"),

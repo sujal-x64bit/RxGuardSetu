@@ -1,5 +1,6 @@
 package com.rxguard.setu
 
+import com.rxguard.setu.core.localization.noticeText
 import com.rxguard.setu.core.localization.tr
 import com.rxguard.setu.core.theme.RxTheme
 import com.rxguard.setu.core.ui.LanguagePicker
@@ -13,7 +14,6 @@ import com.rxguard.setu.features.dashboard.HomeScreen
 import com.rxguard.setu.features.dashboard.RecallScreen
 import com.rxguard.setu.features.dashboard.ScanScreen
 import com.rxguard.setu.features.recall.expiryKey
-import com.rxguard.setu.features.recall.noticeText
 import com.rxguard.setu.features.recall.parseLabel
 import com.rxguard.setu.features.reminders.AddEditReminderScreen
 import com.rxguard.setu.features.reminders.ReminderDashboardScreen

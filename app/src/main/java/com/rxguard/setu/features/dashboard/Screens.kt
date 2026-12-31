@@ -15,7 +15,7 @@ import com.rxguard.setu.data.Check
 import com.rxguard.setu.data.Recall
 import com.rxguard.setu.features.recall.Label
 import com.rxguard.setu.features.recall.Outcome
-import com.rxguard.setu.features.recall.fillCount
+import com.rxguard.setu.core.localization.fillCount
 import com.rxguard.setu.features.recall.norm
 import com.rxguard.setu.features.recall.today
 import com.rxguard.setu.features.scanner.Scanner

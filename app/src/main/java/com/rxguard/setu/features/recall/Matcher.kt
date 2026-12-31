@@ -1,5 +1,7 @@
 package com.rxguard.setu.features.recall
 
+import com.rxguard.setu.data.Recall
+
 enum class Outcome { MATCH, NEAR_MATCH, NOT_LISTED, INSUFFICIENT_DATA }
 data class Label(
   val name: String,

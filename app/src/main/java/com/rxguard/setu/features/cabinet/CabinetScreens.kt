@@ -12,7 +12,7 @@ import com.rxguard.setu.core.ui.SectionTitle
 import com.rxguard.setu.core.ui.StatCard
 import com.rxguard.setu.core.ui.SurfaceCard
 import com.rxguard.setu.data.Medicine
-import com.rxguard.setu.features.recall.fillCount
+import com.rxguard.setu.core.localization.fillCount
 import com.rxguard.setu.features.recall.today
 
 import androidx.compose.foundation.background

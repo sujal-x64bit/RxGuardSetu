@@ -1,5 +1,6 @@
 package com.rxguard.setu.core.ui
 
+import com.rxguard.setu.core.localization.shortKey
 import com.rxguard.setu.core.theme.RxMatchBg
 import com.rxguard.setu.core.theme.RxMatchFg
 import com.rxguard.setu.core.theme.RxMuted
@@ -11,7 +12,6 @@ import com.rxguard.setu.features.recall.Outcome
 import com.rxguard.setu.Verdict
 import com.rxguard.setu.features.recall.expiryKey
 import com.rxguard.setu.features.recall.isExpired
-import com.rxguard.setu.features.recall.shortKey
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
