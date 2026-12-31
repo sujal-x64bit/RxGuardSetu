@@ -121,7 +121,7 @@ data class ReminderEventEntity(
   @Insert suspend fun add(c: Check)
   @Query("SELECT * FROM Medicine ORDER BY archived ASC, updatedAt DESC") fun medicines(): Flow<List<Medicine>>
   @Query("SELECT * FROM Medicine WHERE archived = 0") suspend fun activeMedicines(): List<Medicine>
-  @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertMedicine(m: Medicine): Long
+  @Upsert suspend fun upsertMedicine(m: Medicine): Long
   @Query("UPDATE Medicine SET quantity = :quantity, updatedAt = :updatedAt WHERE id = :id")
   suspend fun updateMedicineQuantity(id: Long, quantity: Int, updatedAt: Long = System.currentTimeMillis())
   @Query("UPDATE Medicine SET archived = :archived, updatedAt = :updatedAt WHERE id = :id")
@@ -132,7 +132,7 @@ data class ReminderEventEntity(
   @Query("SELECT id FROM ReminderEntity WHERE medicineId = :medicineId") suspend fun reminderIdsForMedicine(medicineId: Long): List<Long>
   @Query("SELECT id FROM ReminderEntity") suspend fun allReminderIds(): List<Long>
   @Query("SELECT EXISTS(SELECT 1 FROM ReminderEntity WHERE id = :id)") suspend fun reminderExists(id: Long): Boolean
-  @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertReminder(r: ReminderEntity): Long
+  @Upsert suspend fun upsertReminder(r: ReminderEntity): Long
   @Query("UPDATE ReminderEntity SET enabled = :enabled, updatedAt = :updatedAt WHERE id = :id")
   suspend fun setReminderEnabled(id: Long, enabled: Boolean, updatedAt: Long = System.currentTimeMillis())
   @Query("UPDATE ReminderEntity SET paused = :paused, updatedAt = :updatedAt WHERE id = :id")
@@ -152,6 +152,7 @@ data class ReminderEventEntity(
   @Query("DELETE FROM Medicine") suspend fun clearMedicines()
   @Query("DELETE FROM ReminderEntity") suspend fun clearReminders()
   @Query("DELETE FROM RecallAlertEntity") suspend fun clearRecallAlerts()
+
 }
 @Database(entities = [Recall::class, Check::class, Medicine::class, ReminderEntity::class, ReminderEventEntity::class, RecallAlertEntity::class, RecallSyncEntity::class], version = 6, exportSchema = false)
 abstract class Db : RoomDatabase() {

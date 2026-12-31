@@ -47,7 +47,6 @@ RxGuard Setu follows an MVVM-based layered architecture with separation between 
                          v
                    Domain Layer
                 Business Logic
-                  Use Cases
                          |
                          v
                     Data Layer
