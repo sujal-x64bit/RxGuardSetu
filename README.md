@@ -244,29 +244,29 @@ RxGuardSetu/
 │   ├── src/
 │   │   ├── main/
 │   │   │   ├── java/com/rxguard/setu/
-│   │   │   │   ├── Cabinet.kt
-│   │   │   │   ├── CabinetScreens.kt
-│   │   │   │   ├── Components.kt
-│   │   │   │   ├── Data.kt
 │   │   │   │   ├── MainActivity.kt
-│   │   │   │   ├── Matcher.kt
-│   │   │   │   ├── ReminderReceiver.kt
-│   │   │   │   ├── Reminders.kt
-│   │   │   │   ├── ReminderScreens.kt
-│   │   │   │   ├── Scanner.kt
-│   │   │   │   ├── Screens.kt
-│   │   │   │   ├── Strings.kt
-│   │   │   │   ├── Theme.kt
-│   │   │   │   └── Vm.kt
+│   │   │   │   ├── Vm.kt
+│   │   │   │   ├── core/
+│   │   │   │   │   ├── ui/Components.kt
+│   │   │   │   │   ├── theme/Theme.kt
+│   │   │   │   │   └── localization/Strings.kt
+│   │   │   │   ├── data/
+│   │   │   │   │   └── Data.kt
+│   │   │   │   └── features/
+│   │   │   │       ├── cabinet/ (Cabinet.kt, CabinetScreens.kt)
+│   │   │   │       ├── reminders/ (Reminders.kt, ReminderReceiver.kt, ReminderScreens.kt)
+│   │   │   │       ├── recall/ (Matcher.kt)
+│   │   │   │       ├── scanner/ (Scanner.kt)
+│   │   │   │       └── dashboard/ (Screens.kt)
 │   │   │   ├── res/
 │   │   │   │   ├── drawable/ic_launcher.xml
 │   │   │   │   └── values/themes.xml
 │   │   │   └── AndroidManifest.xml
 │   │   └── test/java/com/rxguard/setu/
-│   │       ├── CabinetTest.kt
-│   │       ├── MatcherTest.kt
-│   │       ├── RecallVerificationTest.kt
-│   │       └── ReminderTest.kt
+│   │       └── features/
+│   │           ├── cabinet/CabinetTest.kt
+│   │           ├── recall/ (MatcherTest.kt, RecallVerificationTest.kt)
+│   │           └── reminders/ReminderTest.kt
 │   ├── build.gradle.kts
 │   └── proguard-rules.pro
 ├── gradle/wrapper/gradle-wrapper.properties
