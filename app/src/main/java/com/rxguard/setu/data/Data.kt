@@ -1,6 +1,7 @@
-package com.rxguard.setu
+package com.rxguard.setu.data
 import android.content.Context
 import androidx.room.*
+import com.rxguard.setu.features.recall.Outcome
 import kotlinx.coroutines.flow.Flow
 
 @Entity(

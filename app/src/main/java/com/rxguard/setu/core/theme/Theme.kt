@@ -1,4 +1,4 @@
-package com.rxguard.setu
+package com.rxguard.setu.core.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme

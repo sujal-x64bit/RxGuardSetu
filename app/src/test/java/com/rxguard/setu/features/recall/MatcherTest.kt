@@ -1,4 +1,7 @@
-package com.rxguard.setu
+package com.rxguard.setu.features.recall
+
+import com.rxguard.setu.core.localization.tr
+import com.rxguard.setu.core.localization.words
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

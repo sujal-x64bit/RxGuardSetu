@@ -1,4 +1,4 @@
-package com.rxguard.setu
+package com.rxguard.setu.core.localization
 
 // Order of every list: English, Hindi, Marathi.
 val words = mapOf(

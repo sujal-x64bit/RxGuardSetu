@@ -1,4 +1,15 @@
-package com.rxguard.setu
+package com.rxguard.setu.features.reminders
+
+import com.rxguard.setu.core.theme.RxNearBg
+import com.rxguard.setu.core.theme.RxNearFg
+import com.rxguard.setu.core.ui.ActionButton
+import com.rxguard.setu.core.ui.EmptyNote
+import com.rxguard.setu.core.ui.SectionTitle
+import com.rxguard.setu.core.ui.StatCard
+import com.rxguard.setu.core.ui.SurfaceCard
+import com.rxguard.setu.data.Medicine
+import com.rxguard.setu.data.ReminderEntity
+import com.rxguard.setu.data.ReminderEventEntity
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll

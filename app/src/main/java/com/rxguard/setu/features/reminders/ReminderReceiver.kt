@@ -1,4 +1,8 @@
-package com.rxguard.setu
+package com.rxguard.setu.features.reminders
+
+import com.rxguard.setu.MainActivity
+import com.rxguard.setu.R
+import com.rxguard.setu.data.Db
 
 import android.Manifest
 import android.app.AlarmManager

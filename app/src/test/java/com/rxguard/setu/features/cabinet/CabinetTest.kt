@@ -1,4 +1,6 @@
-package com.rxguard.setu
+package com.rxguard.setu.features.cabinet
+
+import com.rxguard.setu.data.*
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

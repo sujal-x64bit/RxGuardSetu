@@ -1,4 +1,4 @@
-package com.rxguard.setu
+package com.rxguard.setu.features.recall
 
 enum class Outcome { MATCH, NEAR_MATCH, NOT_LISTED, INSUFFICIENT_DATA }
 data class Label(

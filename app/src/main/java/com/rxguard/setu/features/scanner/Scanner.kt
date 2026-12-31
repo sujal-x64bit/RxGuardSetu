@@ -1,4 +1,4 @@
-package com.rxguard.setu
+package com.rxguard.setu.features.scanner
 
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageCapture

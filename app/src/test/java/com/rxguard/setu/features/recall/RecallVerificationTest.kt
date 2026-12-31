@@ -1,4 +1,6 @@
-package com.rxguard.setu
+package com.rxguard.setu.features.recall
+
+import com.rxguard.setu.data.Recall
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
