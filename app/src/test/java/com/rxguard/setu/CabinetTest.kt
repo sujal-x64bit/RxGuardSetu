@@ -51,6 +51,11 @@ private class FakeRxDao : RxDao {
 
   override fun reminders(): Flow<List<ReminderEntity>> { return flowOf(emptyList()) }
   override suspend fun activeReminders(): List<ReminderEntity> { return emptyList() }
+
+  override suspend fun reminderIdsForMedicine(medicineId: Long): List<Long> { return emptyList() }
+  override suspend fun allReminderIds(): List<Long> { return emptyList() }
+  override suspend fun reminderExists(id: Long): Boolean { return false }
+
   override suspend fun upsertReminder(r: ReminderEntity): Long { return 0L }
   override suspend fun setReminderEnabled(id: Long, enabled: Boolean, updatedAt: Long) {}
   override suspend fun setReminderPaused(id: Long, paused: Boolean, updatedAt: Long) {}

@@ -51,7 +51,13 @@ class Vm(private val app: Application) : AndroidViewModel(app) {
     allowDuplicate: Boolean = false,
     onResult: (SaveMedicineResult) -> Unit,
   ) = viewModelScope.launch {
-    val result = withContext(Dispatchers.IO) { cabinetRepo.save(medicine, quantityText, allowDuplicate) }
+    val result = withContext(Dispatchers.IO) {
+      val res = cabinetRepo.save(medicine, quantityText, allowDuplicate)
+      if (res is SaveMedicineResult.Saved && !medicine.archived) {
+        checkMedicineAgainstRecalls(medicine.copy(id = res.id), recalls.value)
+      }
+      res
+    }
     onResult(result)
   }
   fun updateMedicineQuantity(id: Long, newQuantity: Int) = viewModelScope.launch(Dispatchers.IO) {
@@ -61,6 +67,7 @@ class Vm(private val app: Application) : AndroidViewModel(app) {
     cabinetRepo.setArchived(id, archived)
   }
   fun deleteMedicine(id: Long) = viewModelScope.launch(Dispatchers.IO) {
+    reminderRepo.cancelForMedicine(id)
     cabinetRepo.delete(id)
   }
   fun saveReminder(reminder: ReminderEntity, onSaved: () -> Unit) = viewModelScope.launch {
@@ -124,32 +131,7 @@ class Vm(private val app: Application) : AndroidViewModel(app) {
           )
           val activeMeds = dao.activeMedicines()
           for (med in activeMeds) {
-            val medLabel = Label(
-              name = med.name,
-              batch = med.batch,
-              expiry = med.expiry,
-              genericName = med.genericName,
-              manufacturer = med.manufacturer,
-              strength = med.strength,
-              dosageForm = med.dosageForm,
-            )
-            for (rec in importedRecalls) {
-              val eval = evaluateRecall(medLabel, rec)
-              if (eval.outcome == Outcome.MATCH || eval.outcome == Outcome.NEAR_MATCH) {
-                dao.insertRecallAlert(
-                  RecallAlertEntity(
-                    medicineId = med.id,
-                    medicineName = med.name,
-                    recallBatch = rec.batch,
-                    recallName = rec.name,
-                    outcome = eval.outcome.name,
-                    matchingReasons = eval.explanation,
-                    source = rec.source,
-                    sourceUrl = rec.sourceUrl,
-                  ),
-                )
-              }
-            }
+            checkMedicineAgainstRecalls(med, importedRecalls)
           }
         }
         verdict = null
@@ -181,8 +163,37 @@ class Vm(private val app: Application) : AndroidViewModel(app) {
     }
     onDone(ok)
   }
+  private suspend fun checkMedicineAgainstRecalls(med: Medicine, recallList: List<Recall>) {
+    val medLabel = Label(
+      name = med.name,
+      batch = med.batch,
+      expiry = med.expiry,
+      genericName = med.genericName,
+      manufacturer = med.manufacturer,
+      strength = med.strength,
+      dosageForm = med.dosageForm,
+    )
+    for (rec in recallList) {
+      val eval = evaluateRecall(medLabel, rec)
+      if (eval.outcome == Outcome.MATCH || eval.outcome == Outcome.NEAR_MATCH) {
+        dao.insertRecallAlert(
+          RecallAlertEntity(
+            medicineId = med.id,
+            medicineName = med.name,
+            recallBatch = rec.batch,
+            recallName = rec.name,
+            outcome = eval.outcome.name,
+            matchingReasons = eval.explanation,
+            source = rec.source,
+            sourceUrl = rec.sourceUrl,
+          ),
+        )
+      }
+    }
+  }
   fun clearAllUserData(onDone: () -> Unit) = viewModelScope.launch {
     withContext(Dispatchers.IO) {
+      reminderRepo.cancelAll()
       dao.clearRecallAlerts()
       dao.clearReminders()
       dao.clearMedicines()

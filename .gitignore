@@ -1,3 +1,20 @@
+# Gradle build outputs
 .gradle/
-.idea/
+build/
+**/build/
+
+# Android generated release files
+app/release/
+*.apk
+*.aab
+
+# Local Android configuration
 local.properties
+
+# IDE files
+.idea/
+*.iml
+
+# Signing credentials
+*.jks
+*.keystore

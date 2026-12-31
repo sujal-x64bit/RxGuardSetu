@@ -176,7 +176,7 @@ class ReminderReceiver : BroadcastReceiver() {
             val medicineId = intent.getLongExtra(EXTRA_MEDICINE_ID, 0L)
             val medicineName = intent.getStringExtra(EXTRA_MEDICINE_NAME).orEmpty()
             val scheduledTime = intent.getLongExtra(EXTRA_SCHEDULED_TIME, System.currentTimeMillis())
-            if (reminderId != 0L) {
+            if (reminderId != 0L && dao.reminderExists(reminderId)) {
               repo.recordEvent(reminderId, medicineId, medicineName, scheduledTime, ReminderStatus.PENDING)
               ReminderNotificationHelper.showReminder(context, reminderId, medicineId, medicineName, scheduledTime)
               dao.activeReminders().firstOrNull { it.id == reminderId }?.let { scheduler.scheduleNext(it) }

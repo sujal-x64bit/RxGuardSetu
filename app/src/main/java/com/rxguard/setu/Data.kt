@@ -129,6 +129,9 @@ data class ReminderEventEntity(
   @Query("DELETE FROM Medicine WHERE id = :id") suspend fun deleteMedicine(id: Long)
   @Query("SELECT * FROM ReminderEntity ORDER BY updatedAt DESC") fun reminders(): Flow<List<ReminderEntity>>
   @Query("SELECT * FROM ReminderEntity WHERE enabled = 1 AND paused = 0") suspend fun activeReminders(): List<ReminderEntity>
+  @Query("SELECT id FROM ReminderEntity WHERE medicineId = :medicineId") suspend fun reminderIdsForMedicine(medicineId: Long): List<Long>
+  @Query("SELECT id FROM ReminderEntity") suspend fun allReminderIds(): List<Long>
+  @Query("SELECT EXISTS(SELECT 1 FROM ReminderEntity WHERE id = :id)") suspend fun reminderExists(id: Long): Boolean
   @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertReminder(r: ReminderEntity): Long
   @Query("UPDATE ReminderEntity SET enabled = :enabled, updatedAt = :updatedAt WHERE id = :id")
   suspend fun setReminderEnabled(id: Long, enabled: Boolean, updatedAt: Long = System.currentTimeMillis())

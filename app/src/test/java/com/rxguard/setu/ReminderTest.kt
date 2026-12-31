@@ -39,6 +39,9 @@ private class FakeReminderDao : RxDao {
 
   override fun reminders(): Flow<List<ReminderEntity>> = remFlow
   override suspend fun activeReminders(): List<ReminderEntity> = remFlow.value.filter { it.enabled && !it.paused }
+  override suspend fun reminderIdsForMedicine(medicineId: Long): List<Long> = remFlow.value.filter { it.medicineId == medicineId }.map { it.id }
+  override suspend fun allReminderIds(): List<Long> = remFlow.value.map { it.id }
+  override suspend fun reminderExists(id: Long): Boolean = remFlow.value.any { it.id == id }
   override suspend fun upsertReminder(r: ReminderEntity): Long {
     val list = remFlow.value.toMutableList()
     return if (r.id == 0L) {
@@ -156,5 +159,19 @@ class ReminderTest {
     assertEquals(listOf(id1), scheduler.scheduledIds)
     repo.delete(id2)
     assertTrue(scheduler.cancelledIds.contains(id2))
+  }
+
+  @Test fun cancelForMedicineAndIgnoreDeletedReminderEvents() = runBlocking {
+    val dao = FakeReminderDao()
+    val scheduler = FakeScheduler()
+    val repo = ReminderRepository(dao, scheduler)
+
+    val id1 = repo.save(ReminderEntity(medicineId = 10, medicineName = "A", timesCsv = "08:00", startDate = "2026-12-30"))
+    repo.cancelForMedicine(10)
+    assertTrue(scheduler.cancelledIds.contains(id1))
+
+    repo.delete(id1)
+    repo.recordEvent(id1, 10, "A", 1000L, ReminderStatus.TAKEN)
+    assertTrue(repo.events.first().isEmpty())
   }
 }

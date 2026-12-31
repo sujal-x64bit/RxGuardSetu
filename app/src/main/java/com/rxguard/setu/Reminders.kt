@@ -167,6 +167,14 @@ class ReminderRepository(
     dao.deleteReminder(reminderId)
   }
 
+  suspend fun cancelForMedicine(medicineId: Long) {
+    dao.reminderIdsForMedicine(medicineId).forEach { scheduler.cancel(it) }
+  }
+
+  suspend fun cancelAll() {
+    dao.allReminderIds().forEach { scheduler.cancel(it) }
+  }
+
   suspend fun recordEvent(
     reminderId: Long,
     medicineId: Long,
@@ -174,6 +182,7 @@ class ReminderRepository(
     scheduledTimeMillis: Long,
     status: ReminderStatus,
   ) {
+    if (!dao.reminderExists(reminderId)) return
     val inserted = dao.insertReminderEvent(
       ReminderEventEntity(
         reminderId = reminderId,
